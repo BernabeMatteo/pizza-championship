@@ -1,268 +1,240 @@
+% The Not-So-Italian Frozen Pizza Championship: official rules.
+% The rules text starts at \begin{document}. The diagrams, with their labels, are the macros above it.
+% Every save on main rebuilds the PDF shown on the site.
 \documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}\usepackage[italian]{babel}
-\usepackage{lmodern,microtype,amsmath,amssymb,mathtools}
-\usepackage[margin=23mm,headheight=16pt,headsep=10mm]{geometry}
-\usepackage{booktabs,tabularx,array,enumitem,xcolor,graphicx,tikz}
-\usetikzlibrary{calc,positioning}
-\usepackage[most]{tcolorbox}\usepackage{fancyhdr,lastpage,titlesec,hyperref,textcomp}
-\definecolor{navy}{HTML}{10283F}\definecolor{gold}{HTML}{B98C35}\definecolor{paper}{HTML}{F7F2E7}\definecolor{red}{HTML}{A9343A}
-\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=navy,pdftitle={The Not-So-Italian Frozen Pizza Championship},pdfauthor={Cancelleria del Gran Visir del Autismo}}
-\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
-\setlist{leftmargin=*,itemsep=3pt,topsep=3pt}
-\titleformat{\section}{\Large\sffamily\bfseries\color{navy}}{Articolo \thesection}{.6em}{}
-\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{navy}}{\thesubsection}{.6em}{}
-\titlespacing*{\section}{0pt}{14pt}{7pt}
-\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\footnotesize\sffamily GRAN CANCELLERIA DEL FORNO}\fancyhead[R]{\footnotesize FPC / 1.1}
-\fancyfoot[L]{\footnotesize\sffamily In Pizza We Trust, In Our Passport No More}\fancyfoot[R]{\footnotesize\thepage\ / \pageref{LastPage}}
-\newtcolorbox{decreto}[1]{colback=paper,colframe=gold,coltitle=navy,colbacktitle=paper,title={#1},fonttitle=\bfseries\sffamily,arc=0mm,boxrule=.7pt,breakable}
-\newtcolorbox{allarme}[1]{colback=red!4,colframe=red,coltitle=white,colbacktitle=red,title={#1},fonttitle=\bfseries\sffamily,arc=0mm,breakable}
-\newcommand{\eur}[1]{\mbox{\texteuro\,#1}}\newcommand{\ind}{\mathbf1}\newcommand{\cl}[1]{\textbf{\S\,#1.}\ }
-\newcommand{\podio}[3]{\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily]
-\fill[navy!12](-4,0)rectangle(-1.35,1.3);\fill[gold!45](-1.3,0)rectangle(1.3,2);\fill[gold!22](1.35,0)rectangle(4,1);
-\node[font=\bfseries\Large]at(-2.67,.65){2};\node[font=\bfseries\Huge]at(0,1){1};\node[font=\bfseries\Large]at(2.67,.5){3};
-\node[align=center,text width=2.7cm,font=\scriptsize]at(-2.67,1.85){#2};\node[align=center,text width=2.7cm,font=\scriptsize]at(0,2.6){#1};\node[align=center,text width=2.7cm,font=\scriptsize]at(2.67,1.55){#3};\draw[gold](-4.2,0)--(4.2,0);\end{tikzpicture}}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{textcomp}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{microtype}
+\usepackage[a4paper,hmargin=18mm,top=15mm,bottom=17mm,footskip=9mm]{geometry}
+\usepackage{array,colortbl,enumitem,titlesec,fancyhdr,lastpage}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\input{glyphtounicode}\pdfgentounicode=1
+
+\newcommand{\version}{2.0}
+\newcommand{\versiondate}{21 December 2026}
+\newcommand{\host}{Berna}
+\newcommand{\site}{\href{https://bernabematteo.github.io/pizza-championship/}{bernabematteo.github.io/pizza-championship}}
+% Helvetica has no real euro sign, so \eur takes it from Latin Modern Sans.
+\newcommand{\eur}[1]{\mbox{{\fontfamily{lmss}\selectfont\texteuro}#1}}
+
+% ---------- Style ----------
+\definecolor{ink}{HTML}{10283F}
+\definecolor{muted}{HTML}{56646F}
+\definecolor{line}{HTML}{C5CCD3}
+\definecolor{soft}{HTML}{F1F3F6}
+\definecolor{quality}{HTML}{2F6299}
+\definecolor{quantity}{HTML}{D98A1A}
+\definecolor{bonus}{HTML}{F2CB8E}
+\definecolor{veto}{HTML}{C2402F}
+\hypersetup{colorlinks=true,urlcolor=quality,linkcolor=ink,pdflang=en,
+  pdftitle={Frozen Pizza Championship: Official Rules},pdfauthor={Matteo Bernabè}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2mm}
+\setlist[itemize]{leftmargin=4.2mm,labelsep=2mm,itemsep=1.2mm,topsep=0pt,parsep=0pt,partopsep=0pt,
+  label=\textcolor{muted}{\textbullet}}
+\titleformat{\section}{\fontsize{13.5}{16}\selectfont\bfseries\color{ink}}{\textcolor{muted}{\thesection}}{2.4mm}{}
+\titlespacing*{\section}{0pt}{6mm}{.8mm}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\color{muted}Frozen Pizza Championship. Official rules, version \version}
+\fancyfoot[R]{\footnotesize\color{muted}\thepage\,/\,\pageref*{LastPage}}
+\raggedright\hyphenpenalty=10000 \exhyphenpenalty=10000
+\color{ink}
+
+\newcommand{\head}[1]{{\fontsize{9.8}{11.4}\selectfont\bfseries #1}}
+\newcommand{\key}[1]{\tikz[baseline=0ex]\fill[#1,rounded corners=.3mm](0,0)rectangle(2.2,2.2);\hspace{1.4mm}}
+\tikzset{
+  every picture/.style={x=1mm,y=1mm,font=\fontsize{8.8}{10.6}\selectfont,text=ink},
+  box/.style={draw=ink,line width=.6pt,rounded corners=.9mm,align=flush center,inner sep=1mm},
+  host/.style={box,fill=ink,text=white},
+  open/.style={box,fill=white},
+  data/.style={box,draw=none,fill=soft},
+  award/.style={anchor=west,align=flush left,inner sep=1mm},
+  line label/.style={inner sep=0,text height=.67em,text depth=0pt},
+  tag/.style={line label,rounded corners=1.7mm,inner xsep=1.9mm,inner ysep=1mm,text=white,fill=#1},
+  arrow/.style={draw=ink,line width=.7pt,-{Stealth[length=2mm,width=1.7mm]},rounded corners=.8mm},
+  swatch/.style={fill=#1,rounded corners=.3mm},
+  bar/.style={fill=#1,rounded corners=.5mm},
+}
+
+% ---------- 1. Event flow ----------
+\newcommand{\FlowDiagram}{\begin{tikzpicture}
+  \fill[soft,rounded corners=1.4mm](57,-18.4)rectangle(145,16);
+  \node[line label,anchor=west,text=muted]at(60.5,12.8){One round per pizza};
+  \tikzset{stage/.style={minimum width=24mm,minimum height=19mm,text width=22mm}}
+  \node[open,stage](buy)at(12,0){\head{Buy}\\and add each\\pizza to the list};
+  \node[host,stage](setup)at(40.5,0){\head{Set up}\\close the list,\\shuffle,\\assign codes};
+  \node[host,stage](serve)at(72.5,0){\head{Serve}\\by code only};
+  \node[open,stage](vote)at(101,0){\head{Vote}\\ballot and\\powers,\\in private};
+  \node[host,stage](close)at(129.5,0){\head{Close round}\\partial standings\\go online};
+  \node[host,stage](end)at(161.5,0){\head{Results}\\rankings,\\pizza names,\\prize draw};
+  \foreach \a/\b in {buy/setup,setup/serve,serve/vote,vote/close,close/end}\draw[arrow](\a)--(\b);
+  \draw[arrow](close.south)--++(0,-4.8)-|(serve.south);
+  \node[line label,fill=soft,text=muted,inner xsep=1.2mm]at(101,-14.3){next pizza};
+  \fill[swatch=ink](0,-15.5)rectangle(2.4,-13.1);
+  \node[line label,anchor=west]at(3.8,-14.3){Host};
+  \draw[ink,line width=.6pt,rounded corners=.3mm](14.1,-15.5)rectangle(16.5,-13.1);
+  \node[line label,anchor=west]at(17.9,-14.3){Players};
+\end{tikzpicture}}
+
+% ---------- 5. Powers ----------
+\newcommand{\PowerCards}{\begin{tikzpicture}
+  \fill[soft,rounded corners=1.4mm](0,0)rectangle(62,44)(66,0)rectangle(174,44);
+  \tikzset{title/.style={anchor=north west,inner sep=0,font=\fontsize{12.5}{15}\selectfont\bfseries},
+    say/.style={anchor=north west,inner sep=0,align=flush left,font=\fontsize{10}{12.6}\selectfont}}
+  \node[title]at(4,40){Bonus};
+  \node[say,text width=54mm]at(4,33.6){Your own Quantity score counts double for this pizza.};
+  % Example bars: Quality 6, Quantity 8, 1.55 mm per point
+  \foreach \y/\t in {17/Without,8.8/With}{
+    \node[line label,anchor=west]at(4,\y){\t};
+    \fill[bar=quality](17,\y-2.4)rectangle(26.1,\y+2.4);\node[line label,text=white]at(21.5,\y){6};
+    \fill[bar=quantity](26.5,\y-2.4)rectangle(38.7,\y+2.4);\node[line label]at(32.6,\y){8};}
+  \fill[bar=bonus](39.1,6.4)rectangle(51.3,11.2);\node[line label]at(45.2,8.8){+8};
+  \node[line label,anchor=west]at(40.4,17){\head{14}};
+  \node[line label,anchor=west]at(53,8.8){\head{22}};
+  \node[title]at(70,40){Veto};
+  \node[say,text width=100mm]at(70,33.6){Two players cancel a third player's whole ballot for this pizza, price estimate included.};
+  \node[open,minimum height=10mm,text width=19mm](ask)at(80.5,12.9){You ask\\an ally};
+  \node[open,minimum height=10mm,text width=19mm](ok)at(107,12.9){Does the\\ally agree?};
+  \node[open,anchor=west,minimum height=8.4mm,text width=37mm](yes)at(131,18.1){\textbf{Ballot cancelled.}\\Both Vetoes are spent.};
+  \node[open,anchor=west,minimum height=8.4mm,text width=37mm](no)at(131,7.7){\textbf{Nothing happens.}\\No Veto is spent.};
+  \draw[arrow](ask)--(ok);
+  \draw[arrow](ok.east)--++(3,0)|-(yes.west);
+  \draw[arrow](ok.east)--++(3,0)|-(no.west);
+  \node[line label]at(125.4,20.7){yes};\node[line label]at(125.4,10.3){no};
+\end{tikzpicture}}
+
+% ---------- 6. Scoring ----------
+\newcommand{\ScoringDiagram}{\begin{tikzpicture}
+  \tikzset{op/.style={open,minimum height=11mm,minimum width=30mm,text width=27.4mm},
+    input/.style={data,minimum width=30mm,minimum height=9.4mm}}
+  \node[input,minimum height=25.6mm,text width=23mm,align=left](ballot)at(15,-7.3)
+    {\head{Ballot}\\[1mm]\key{quality}Quality\\[.8mm]\key{quantity}Quantity\\[.8mm]\key{line}Price estimate};
+  \node[op,minimum height=25.6mm,minimum width=26mm,text width=23.4mm](valid)at(50,-7.3)
+    {Drop abstentions and vetoed ballots};
+  \node[op](sum)at(85,0){Quality + Quantity\\(Bonus: Quantity \texttimes2)};
+  \node[op](gap)at(85,-14.6){Distance from\\the real price};
+  \node[op](total)at(121,0){Add up all ballots};
+  \node[op](point)at(121,-14.6){Closest earns 1 point\\(ties: 1 point each)};
+  \node[input](paid)at(15,-27.6){\head{Prices paid}};
+  \node[op,minimum height=9.4mm](spent)at(121,-27.6){Add up per buyer,\\fine excluded};
+  \node[input](all)at(15,-39.6){\head{All players}};
+  \node[op,minimum height=9.4mm](draw)at(121,-39.6){Random draw,\\equal odds};
+  \node[award](r1)at(142,0){\head{Pizza ranking}\\highest total wins};
+  \node[award](r2)at(142,-14.6){\head{Price ranking}\\most points wins};
+  \node[award](r3)at(142,-27.6){\head{Spending ranking}\\highest total wins};
+  \node[award](r4)at(142,-39.6){\head{Spada Prize}\\one winner};
+  \draw[arrow](ballot)--(valid);
+  \foreach \b in {sum,gap}\draw[arrow](valid.east|-\b)--(\b);
+  \foreach \a/\b in {sum/total,gap/point,paid/spent,all/draw,total/r1,point/r2,spent/r3,draw/r4}\draw[arrow](\a)--(\b);
+  \node[tag=veto](v)at(50,12.4){\textbf{Veto}};\draw[arrow](v)--(valid);
+  \node[tag=bonus,text=ink](b)at(85,12.4){\textbf{Bonus}};\draw[arrow](b)--(sum);
+\end{tikzpicture}}
+
+% ---------- 7. Example ----------
+% \seg{colour}{from}{to}{row}{text colour}{label}: one bar segment, 3.5 mm per point, bars start at x = 32
+\newcommand{\seg}[6]{\fill[bar=#1](32.2+3.5*#2,#4-2.7)rectangle(31.8+3.5*#3,#4+2.7);
+  \node[line label,text=#5]at(32+1.75*#2+1.75*#3,#4){#6};}
+\newcommand{\ExampleChart}{\begin{tikzpicture}
+  \tikzset{cell/.style={line label,font=\fontsize{10}{12}\selectfont}}
+  \foreach \x/\c/\t in {32.2/quality/Quality,48/quantity/Quantity,65/bonus/Quantity again (Bonus)}{
+    \fill[swatch=\c](\x,6.9)rectangle(\x+2.2,9.1);\node[line label,anchor=west]at(\x+3.6,8){\t};}
+  \foreach \x/\t in {127/Estimate,146/Off by,164.5/Price points}\node[line label,text=muted]at(\x,8){\t};
+  \foreach \y in {4.6,-4.6,-13.8,-23}\draw[line,line width=.5pt](0,\y)--(173.8,\y);
+  \foreach \y/\n in {0/Ada,-9.2/Berto,-18.4/Ciro}\node[cell,anchor=west]at(0,\y){\n};
+  \node[tag=bonus,text=ink]at(21,0){Bonus};\node[tag=veto]at(21,-18.4){Vetoed};
+  \seg{quality}{0}{7}{0}{white}{7}\seg{quantity}{7}{12}{0}{ink}{5}\seg{bonus}{12}{17}{0}{ink}{+5}
+  \seg{quality}{0}{6}{-9.2}{white}{6}\seg{quantity}{6}{10}{-9.2}{ink}{4}
+  \seg{line!55}{0}{10}{-18.4}{muted}{10}\seg{line!55}{10}{20}{-18.4}{muted}{10}
+  \node[cell,anchor=west]at(93.4,0){\textbf{17}};
+  \node[cell,anchor=west]at(68.9,-9.2){\textbf{10}};
+  \node[cell,anchor=west,text=muted]at(103.9,-18.4){0};
+  \foreach \y/\e/\o/\p in {0/2.50/0.50/\textbf{1},-9.2/3.50/0.50/\textbf{1}}{
+    \node[cell]at(127,\y){\eur{\e}};\node[cell]at(146,\y){\eur{\o}};\node[cell]at(164.5,\y){\p};}
+  \foreach \x/\t in {127/\eur{3.00},146/\eur{0.00},164.5/0}\node[cell,text=muted]at(\x,-18.4){\t};
+\end{tikzpicture}}
+
+% ---------- Rules ----------
 \begin{document}
-\hypersetup{pageanchor=false}\begin{titlepage}\pagecolor{navy}\color{white}\thispagestyle{empty}
-\begin{tikzpicture}[remember picture,overlay]\draw[gold,line width=.9pt]($(current page.north west)+(13mm,-13mm)$)rectangle($(current page.south east)+(-13mm,13mm)$);\end{tikzpicture}
-\centering\vspace*{5mm}{\sffamily\small REPUBBLICA SOVRANA DEL BANCO FREEZER}\par\vspace{13mm}
-{\sffamily\bfseries\fontsize{29}{34}\selectfont THE NOT-SO-ITALIAN\par FROZEN PIZZA\par CHAMPIONSHIP}\par\vspace{5mm}\textcolor{gold}{\rule{.8\textwidth}{.6pt}}\par\vspace{5mm}
-{\Large\itshape Costituzione della crosta}\par\vspace{3mm}{Trattato, codice sportivo e disciplina della catastrofe culinaria}\par\vspace{9mm}
-\begin{tikzpicture}[scale=1.15]
-\draw[gold,line width=1.5pt](0,0)circle(2.45);\draw[gold,line width=.4pt](0,0)circle(2.3);
-\fill[gold](0,0)circle(1.9);\fill[paper](0,0)circle(1.65);\fill[red!80](0,0)circle(1.43);\fill[paper!90!yellow](0,0)circle(1.33);
-\foreach \a in {0,55,115,175,240,300}{\fill[red](\a:.95)circle(.18);}
-\foreach \a in {25,150,275}{\fill[green!45!black](\a:.55)ellipse(.12 and .24);}
-\foreach \a in {10,40,...,340}{\draw[white!65,line width=.5pt](\a:2.08)--(\a:2.2);}
-\node[font=\sffamily\bfseries,text=gold]at(0,-3){SIGILLUM PIZZAE SURGELATAE};
-\end{tikzpicture}\vfill
-{\sffamily\bfseries BERNA}\par{Gran Visir del Autismo}\par\vspace{5mm}{\small Edizione 1.1 / 21 dicembre 2026}\par\vspace{4mm}{\color{gold}May the oven be with you.}
-\end{titlepage}\hypersetup{pageanchor=true}\nopagecolor\color{black}
-\section*{Preambolo di sproporzionata solennità}\addcontentsline{toc}{section}{Preambolo}
-Noi, rappresentanti delle nazioni del surgelato, riuniti sotto la luce intermittente del forno, riconoscendo che una cena tra amici può degenerare in una crisi costituzionale, adottiamo il presente Trattato.
+\begin{minipage}[b]{132mm}
+{\color{muted}The Not-So-Italian}\\[2.6mm]
+{\fontsize{25}{28}\selectfont\bfseries Frozen Pizza Championship}\\[1.4mm]
+{\fontsize{14}{17}\selectfont Official rules}
+\end{minipage}\hfill
+\begin{minipage}[b]{40mm}\raggedleft\small\color{muted}
+Version \version\\\versiondate\\Host: \host
+\end{minipage}\par
+\vspace{2.4mm}{\color{ink}\hrule height 1pt}\vspace{3mm}
 
-La pizza verrà riscaldata. Il linguaggio istituzionale è già fuori controllo. Si istituiscono tre campionati fondati su grandezze misurabili e un Premio Spada fondato sulla totale assenza di ragioni. Il valore della serata si misura in risate; il valore del regolamento in pagine che nessuno avrebbe dovuto scrivere.
-\begin{decreto}{Principio fondante}La sovranità su croste, codici e timer appartiene a Berna. Il forno conserva una limitata indipendenza termica.\end{decreto}
-\setcounter{tocdepth}{1}{\small\tableofcontents}\clearpage
+A blind tasting of frozen pizzas. Players buy the pizzas, score them and guess their prices. The Host cooks, collects the ballots and publishes the results on \site.
 
-\section{Sovranità, lessico e ordine dei lavori}
-\subsection{Il Gran Visir del Autismo}
-\cl{1} Berna, ufficialmente \textit{Gran Visir del Autismo}, supervisiona la gara, gestisce il forno, riscuote le multe, protegge le identità delle pizze, raccoglie voti riservati, registra poteri, calcola classifiche, proclama risultati e conduce l'estrazione del Premio Spada. La sua autorità in materia di pizza surgelata è assoluta.
+\section{Event flow}
+\FlowDiagram
 
-\cl{2} Ogni decisione operativa viene annotata prima della proclamazione. Il Visir applica a tutti le medesime regole. Il diritto di reclamo termina alla firma del verbale; successivamente la Cancelleria dichiara di avere improvvisamente sonno.
-\par\smallskip\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule Termine&Definizione\\\midrule
-Partecipante&Persona iscritta una sola volta nell'elenco definitivo, anche senza acquisti.\\
-Prodotto&Combinazione di marca, nome e formato di una pizza surgelata.\\
-Pizza $j$&Un prodotto ammesso, identificato con codice A, B, \ldots\\
-Turno&Assaggio, raccolta privata delle schede, registrazione poteri, chiusura.\\
-Scheda&Qualità, quantità e stima di una persona per una pizza.\\
-Astensione&Assenza esplicita di una scheda, registrata dal Visir.\\
-Spada&Persona a cui è dedicato l'omonimo premio.\\\bottomrule\end{tabularx}
-\subsection{Protocollo della serata}
-\begin{decreto}{Cancelleria digitale}
-Nel sito del campionato ogni partecipante registra il proprio acquisto senza account.
-Solo il Visir configura i nomi, conserva la corrispondenza tra codici e prodotti,
-registra schede e poteri e proclama le classifiche. I riferimenti A, B, C e i nomi
-dei poteri sono personalizzabili. La loro denominazione non cambia gli effetti
-previsti dal Trattato. Durante gli assaggi il registro pubblico degli acquisti
-viene chiuso. Dopo la proclamazione tutti possono consultare i risultati e i
-tre scenari alternativi. Il sorteggio sul sito registra una sola estrazione
-definitiva tra tutti gli iscritti.
-\end{decreto}
-\begin{enumerate}
-\item Aprire elenco e registro condiviso; acquistare e registrare immediatamente.
-\item Chiudere gli approvvigionamenti, riscuotere le multe, mescolare in segreto l'ordine e assegnare i codici.
-\item Per ogni pizza: cuocere, mostrare il codice, servire, ricevere schede e poteri in privato, chiudere il turno.
-\item Controllare completezza e coerenza dei registri; proclamare le tre classifiche e svelare i prodotti.
-\item Estrarre il Premio Spada, congelare il verbale e firmare con gravità del tutto ingiustificata.
-\end{enumerate}
-\begin{decreto}{Decreto logistico}Seguire le indicazioni di cottura di ogni produttore. Verificare allergeni e richieste alimentari prima di occultare le confezioni e tenere accessibili le informazioni necessarie. L'anonimato sportivo riguarda il prodotto servito, non le informazioni indispensabili a chi lo mangia.\end{decreto}
-\clearpage
+\section{Buying}
+\begin{itemize}
+\item Buy at least one frozen pizza before the event and add it to the list on the site: your name, brand, product and size, price, store.
+\item No duplicates: check the list before you buy.
+\item Enter the price you paid for that one pizza, after discounts. For a multipack, divide the total.
+\item No pizza: \eur{5} fine, paid to the Host. You still play, and the fine does not count as spending.
+\end{itemize}
 
-\section{Acquisto obbligatorio e multa}
-\cl{1} Ogni partecipante acquista almeno una pizza surgelata prima dell'evento. Può comprarne più di una, purché ogni prodotto sia diverso da quelli già registrati. È incoraggiata la massima diversità delle marche. La ridondanza culinaria è un incidente diplomatico evitabile.
+\section{Tasting}
+\begin{itemize}
+\item Each pizza is served by code (A, B, C), in random order. Only the Host knows which is which.
+\item Do not mention brands, prices or your scores until the results are published.
+\item The Host follows the cooking instructions on the box and serves every pizza the same way.
+\item \textbf{Allergies:} tell the Host before the first round. Ingredients are available on request at any time.
+\end{itemize}
 
-\cl{2} Prima di comprare si consulta il registro condiviso. Subito dopo l'acquisto si compilano le quattro colonne: nome del partecipante, nome e marca della pizza, prezzo in euro, negozio. Includere il formato nella descrizione per distinguere varianti. Il prezzo è quello effettivamente pagato per una singola pizza, ripartendo e documentando eventuali confezioni multiple e sconti.
+\section{Ballot}
+For each pizza, every player sends the Host one private ballot, on paper or by WhatsApp.
 
-\cl{3} La responsabilità dell'aggiornamento è personale. I duplicati sono vietati e devono essere sostituiti prima della gara. Il foglio evidenzia in rosso duplicazioni testuali; abbreviazioni, refusi e sinonimi richiedono la verifica del Visir.
-\begin{allarme}{La tassa sull'assenza di crosta}Chi non acquista alcuna pizza versa \eur{5} direttamente al Visir. La multa non compra una pizza retroattiva, non aumenta la spesa in classifica e non toglie il diritto al Premio Spada. Il denaro cambia custode; la vergogna rimane all'origine.\end{allarme}
-Se $a_i$ è il numero degli acquisti di $i$, la sanzione è $f_i=5\ind_{\{a_i=0\}}$ euro. La funzione indicatrice vale uno quando la condizione è vera, zero altrimenti.
+{\arrayrulecolor{line}\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{@{}p{42mm}p{46mm}p{77.4mm}@{}}
+\hline
+\key{quality}\textbf{Quality}&whole number, 0 to 10&taste and overall quality\\\hline
+\key{quantity}\textbf{Quantity}&whole number, 0 to 10&portion size and toppings\\\hline
+\key{line}\textbf{Price estimate}&euros and cents&what you think the pizza cost\\\hline
+\end{tabular}}\vspace{1mm}
 
-\section{La cerimonia dell'assaggio alla cieca}
-\cl{1} I partecipanti conservano l'uso degli occhi. Non devono conoscere la corrispondenza tra il codice servito e marca, nome commerciale, confezione, negozio o prezzo. Solo il Visir custodisce il collegamento. I compratori possono ricordare gli acquisti: la misura pratica del cieco consiste nel non svelare quale prodotto sia servito in ciascun turno.
+\begin{itemize}
+\item Format: code, quality, quantity, price, power. Example: A, 7, 5, 2.50, Bonus.
+\item Zero is a valid score. If you did not taste the pizza, declare an abstention.
+\item The round closes when every player has voted or abstained. Individual ballots are never published.
+\end{itemize}
 
-\cl{2} Si usano codici A, B, \ldots, Z, AA, AB e così via. Il Visir rimuove o copre le confezioni e conserva la mappa in un file separato. Durante l'assaggio è vietato consultare il registro condiviso, pronunciare marche e ricostruire prezzi ad alta voce.
+\newpage
+\section{Powers}
+Each player has one Bonus and one Veto per event. To use one, tell the Host before the round closes.
 
-\cl{3} Il Visir segue una procedura coerente di cottura, porzionatura e servizio. Differenze reali di quantità rimangono valutabili. Gli incidenti del forno si annotano senza introdurre coefficienti segreti della mozzarella.
-\clearpage
+\PowerCards
 
-\section{Il dominio costituzionale del voto}
-Per ogni pizza $j$, ciascun partecipante $i$ consegna tre giudizi riservati:
-\begin{enumerate}[label=\alph*)]\item $q_{ij}$: qualità e gusto complessivi, da zero a dieci;
-\item $u_{ij}$: generosità percepita di porzione, condimento e quantità, da zero a dieci;
-\item $\widehat p_{ij}$: stima del prezzo effettivo in euro.\end{enumerate}
-Definendo esplicitamente $\mathbb N_0=\{0,1,2,\ldots\}$, si impone
-\begin{equation}(q_{ij},u_{ij})\in\bigl(\mathbb N_0\cap[0,10]\bigr)^2=\{0,1,\ldots,10\}^2.\end{equation}
-Decimali, frazioni, irrazionali, numeri negativi e immaginari in queste due caselle costituiscono insubordinazione matematica. Lo zero è valido, benché possa incrinare amicizie.
+Both can be used on the same pizza. A Bonus on a cancelled ballot is still spent.
 
-Prezzi reali e stimati sono non negativi e si registrano in euro e centesimi:
-\begin{equation}p_j,\widehat p_{ij}\in\{k/100:k\in\mathbb N_0\}.\end{equation}
-La convenzione dei centesimi rende esatti i pari merito monetari e impedisce che una differenza numerica invisibile usurpi il trono.
-\subsection{Consegna e astensione}
-Le schede si consegnano su carta o in messaggio WhatsApp privato a Berna. Nessuno rivela i voti agli altri prima della proclamazione finale. Formato del dispaccio:
-\begin{decreto}{Segreto di Stato}\texttt{Nome: [partecipante] / Pizza: [codice]}\\\texttt{Qualità: [intero] / Quantità: [intero] / Stima: [euro]}\\\texttt{Bonus: sì/no / Bonus Fascio: [Camerata Alleato, Il Matteotti]}\end{decreto}
-Il Visir registra una sola riga per coppia partecipante--pizza. Per chi non assaggia si registra \texttt{ASTENUTO} lasciando vuoti i tre voti. Una scheda con veri zeri resta diversa da un'astensione. Prima della chiusura occorre una scheda o astensione per ogni partecipante.
+\section{Scoring}
+\ScoringDiagram
 
-\section{I due poteri speciali}
-\cl{1} Ogni persona dispone di \textbf{un bonus e un veto}, indipendenti, ciascuno utilizzabile una sola volta in tutta la serata. È consentito impiegarli sulla stessa pizza. Un veto accettato consuma soltanto il veto dei due alleati; il loro bonus resta disponibile se non già utilizzato.
+Ties share the same place (1, 1, 3), with no tie-breaks. A pizza with no valid ballots is not ranked.
 
-\cl{2} Dichiarazioni e accettazioni devono raggiungere il Visir prima della chiusura del turno e prima della rivelazione dei relativi risultati. Un potere validamente speso resta consumato anche se la scheda su cui ha agito viene annullata da un altro veto.
-\clearpage
+\section{Example}
+Pizza A cost \eur{3.00}. Ada plays her Bonus. Ada and Berto use their Vetoes on Ciro.
 
-\subsection{Bonus: ``Ne prendo due, così una la mangio''}
-\begin{decreto}{La moltiplicazione autorizzata}Il bonus raddoppia esclusivamente il proprio voto di quantità della pizza corrente. Qualità e stima del prezzo rimangono inalterate. Una quantità di dieci diventa venti: il limite 0--10 vale per il voto originario.\end{decreto}
-Se $b_{ij}\in\{0,1\}$ indica il bonus valido, allora
-\begin{equation}\widetilde u_{ij}=(1+b_{ij})u_{ij},\qquad\sum_j b_{ij}\leq1\quad\forall i.\end{equation}
-Per qualità 7 e quantità 5 si ottiene $7+2\cdot5=17$. Non si raddoppia l'intero punteggio. Il ministero della moltiplicazione ha competenza limitata.
-\subsection{Malus: ``Bonus Fascio''}
-\cl{1} Il Camerata Principale invita un altro partecipante a diventare Camerata Alleato. Se l'invito viene rifiutato, nessuno consuma il veto. Il Visir registra il rifiuto. Se viene accettato, i due designano congiuntamente un terzo partecipante, distinto da entrambi, come Il Matteotti.
+\ExampleChart
 
-\cl{2} L'accettazione consuma il veto personale di entrambi i membri dell'alleanza. Chi lo ha già consumato non può proporre né accettare un'altra alleanza efficace. Il Visir respinge l'operazione intera, senza trasformarla in un veto a metà prezzo.
+Pizza A scores 17 + 10 = \textbf{27}. Ada and Berto tie on price: 1 point each. Ciro's exact guess is void.
 
-\cl{3} Si annulla tutta la scheda del partecipante designato come Il Matteotti per la sola pizza corrente: qualità, quantità e stima del prezzo. Gli altri turni non subiscono effetti. Più alleanze valide sul medesimo partecipante designato come Il Matteotti nello stesso turno non moltiplicano l'annullamento, ma consumano i poteri dichiarati.
-
-Sia $\mathcal A$ l'insieme delle alleanze accettate, quadruple $(r,s,t,j)$: Camerata Principale, Camerata Alleato, Il Matteotti e pizza. Si impone
-\begin{align}r,s,t&\text{ distinti},\\\sum_{(r,s,t,j)\in\mathcal A}\ind_{\{i\in\{r,s\}\}}&\leq1\quad\forall i,\\z_{ij}&=\ind_{\{\exists(r,s,i,j)\in\mathcal A\}}.\end{align}
-Ogni evento registra codice, potere, Camerata Principale, Camerata Alleato, Il Matteotti, accettazione e note. I rifiuti non entrano in $\mathcal A$.
-\clearpage
-
-\section{Il campionato delle pizze}
-Siano $\mathcal I=\{1,\ldots,N\}$ i partecipanti e $\mathcal J=\{1,\ldots,M\}$ le pizze. Sia $c_{ij}=1$ per una scheda completa e conforme, $c_{ij}=0$ per scheda assente, non conforme o astensione. L'ammissibilità ufficiale è $v_{ij}=c_{ij}(1-z_{ij})$.
-
-Il Sacro Funzionale Aggregante della Crosta è
-\begin{equation}\boxed{S_j=\sum_{i\in\mathcal I}v_{ij}\left[q_{ij}+(1+b_{ij})u_{ij}\right].}\end{equation}
-Il prezzo non compare. Non si aggiungono medie, normalizzazioni per numero di schede o coefficienti di simpatia del cartone.
-
-Le pizze si ordinano per $S_j$ decrescente. Se $\sum_i v_{ij}=0$, la pizza è non classificata. A parità di punteggio si condivide la posizione secondo il rango competitivo
-\begin{equation}\rho_j=1+\sum_{k:\sum_i v_{ik}>0}\ind_{\{S_k>S_j\}}.\end{equation}
-Due primi e un terzo producono $1,1,3$. L'ordine alfabetico rende stabile l'elenco, senza rompere il pari merito. Nessuno spareggio viene introdotto a sorpresa.
-\begin{center}\podio{The Supreme\\Frozen Pizza}{The Almost Supreme\\Frozen Pizza}{The Respectable\\Frozen Disappointment}\end{center}
-Il podio affianca la classifica completa con codice, punteggio e posizione. Solo dopo l'ultimo turno e la verifica finale si svelano marche, nomi, negozi, prezzi e acquirenti. Il trionfo di un prodotto da freezer merita almeno una pausa teatrale.
-
-\section{Il campionato delle stime}
-Lo scarto di ogni stima valida è $d_{ij}=|\widehat p_{ij}-p_j|$. Posto $\mathcal V_j=\{i:v_{ij}=1\}$, se l'insieme non è vuoto:
-\begin{align}d_j^\star&=\min_{i\in\mathcal V_j}d_{ij},&\pi_{ij}&=v_{ij}\ind_{\{d_{ij}=d_j^\star\}},&T_i&=\sum_j\pi_{ij}.\end{align}
-Ogni persona a distanza minima riceve un punto intero. In caso di pari merito si assegna un punto a ciascuno, senza dividerlo. Un turno senza schede valide non assegna punti. Le stime annullate non partecipano al minimo. L'Excel assegna punti soltanto quando il turno è CHIUSO.
-
-La classifica ordina $T_i$ decrescente e conserva gli ex aequo. Il titolo del primo, o di ciascuno dei primi, è \textbf{The Oracle of the Frozen Food Aisle}. Il Trattato non distingue tra intuizione e frequentazione preoccupante del supermercato.
-\clearpage
-
-\begin{center}\podio{The Oracle of the\\Frozen Food Aisle}{Secondo Oracolo}{Terzo Oracolo}\end{center}
-\section{Il campionato economico}
-Se $o(j)$ è l'acquirente della pizza $j$, la sua spesa valida è
-\begin{equation}\boxed{C_i=\sum_j p_j\ind_{\{o(j)=i\}}.}\end{equation}
-Conta il prezzo realmente pagato per prodotti ammessi, anche se ottengono voti terribili. Le multe $f_i$ sono escluse. Ogni pizza ha un solo acquirente registrato, per evitare duplicazioni. La classifica ordina $C_i$ decrescente e conserva gli ex aequo.
-
-Il titolo è \textbf{The Sultan of Spending}, celebrazione di un impegno finanziario sproporzionato verso un'impresa gastronomica incerta.
-\begin{center}\podio{The Sultan\\of Spending}{Secondo contribuente}{Terzo contribuente}\end{center}
-
-\section{Il Premio Spada}
-\begin{decreto}{Dedica personale}Spada è una persona. Il Premio Spada porta il suo nome. L'identità grafica ne celebra la dedica con nome, sigillo e urna cerimoniale, senza presumere l'aspetto della persona.\end{decreto}
-Il premio è indipendente da merito, gusto, intelligenza, spesa, multe, bonus, veti e risultati. Ogni partecipante compare esattamente una volta, compreso chi non ha acquistato pizze. È cumulabile con tutti gli altri premi.
-
-Per $N\geq1$ si istituisce $\Omega=\{1,\ldots,N\}$ con misura uniforme:
-\begin{equation}\mathbb P(A)=\frac{|A|}{N}\quad\forall A\subseteq\Omega,\qquad\mathbb P(W=i)=\frac1N\quad\forall i\in\Omega.\end{equation}
-L'estrazione avviene durante la premiazione finale, dopo la chiusura dell'elenco. Il foglio genera un intero uniforme tra uno e $N$ e lo associa ai nomi non vuoti. Le righe vuote non ricevono biglietti; i duplicati si correggono prima del sorteggio.
-\clearpage
-
-\subsection{Procedura di estrazione e congelamento}
-\begin{enumerate}
-\item Verificare nomi univoci e $N>0$. Annunciare che l'elenco è chiuso e che l'estrazione successiva sarà quella ufficiale.
-\item Impostare temporaneamente Excel su calcolo manuale. Premere F9 una sola volta nel momento solenne stabilito.
-\item Nel foglio Premio Spada copiare D9 in D11 con \textbf{Incolla speciale $>$ Valori}. Copiare allo stesso modo $N$ da D5 in D15 e l'indice da D7 in D17.
-\item Scrivere data e ora in D13 e firma in D19. Salvare e conservare una copia del verbale firmato. Ripristinare il calcolo automatico.
-\end{enumerate}
-Il candidato LIVE può cambiare a ogni ricalcolo. Il vincitore verbalizzato è un valore fisso. Un nome lasciato come formula non costituisce un verbale congelato. Non si ricorre a formule circolari per simulare memoria.
-\begin{allarme}{Irrevocabilità della fortuna}Dopo la proclamazione il risultato è definitivo. Non si ripete il sorteggio perché il vincitore ``ha già vinto troppo''. Il Premio Spada è il più prestigioso e contemporaneamente il meno giustificato premio della serata.\end{allarme}
-\textit{``Il Premio Spada non riconosce merito né ragione. Riconosce soltanto la volontà arbitraria della probabilità.''}
-
-\section{I quattro mondi possibili: analisi what if}
-Le schede originarie rimangono immutate. I fogli \texttt{Scenari Pizze} e \texttt{Scenari Prezzi} mostrano contemporaneamente quattro classifiche, con punteggi, posizioni, liste ordinate e differenze rispetto alla classifica ufficiale.
-\begin{align}
-S_j^{\rm ufficiale}&=\sum_i c_{ij}(1-z_{ij})[q_{ij}+(1+b_{ij})u_{ij}],\\
-S_j^{\rm no\ malus}&=\sum_i c_{ij}[q_{ij}+(1+b_{ij})u_{ij}],\\
-S_j^{\rm no\ bonus}&=\sum_i c_{ij}(1-z_{ij})(q_{ij}+u_{ij}),\\
-S_j^{\rm nessuno}&=\sum_i c_{ij}(q_{ij}+u_{ij}).
-\end{align}
-Per ogni scenario si ricalcola il rango sul suo insieme di schede ammesse. La variazione è $\Delta\rho_j=\rho_j^{\rm ufficiale}-\rho_j^{\rm scenario}$: un valore positivo indica un miglioramento. Una pizza non classificata in uno dei due mondi non ha un delta numerico.
-
-Per i prezzi si ricalcola il minimo tra le stime riammesse togliendo il veto: può cambiare chi prende il punto, anche quando Il Matteotti aveva la stima migliore. Togliere solo il bonus non cambia le stime. Pertanto scenario ufficiale e no bonus coincidono per i prezzi; no malus e nessuno coincidono tra loro. Spesa e Premio Spada rimangono invariati.
-
-Queste analisi tengono fissi voti, astensioni e dichiarazioni già registrati. Non simulano come le persone avrebbero cambiato strategia senza poteri. Sono classifiche alternative, non revisioni del verbale ufficiale.
-\clearpage
-
-\section{Protocollo dei file e pubblicazione}
-\subsection{Registro pubblico}
-\texttt{Pizza\_Procurement\_Register.xlsx} contiene la tabella a quattro colonne e il riepilogo per persona. Prima si inseriscono tutti i partecipanti, anche i non acquirenti. Totali pizze, spesa e multe separate sono automatici. Per collaborare si carica su OneDrive/SharePoint con Excel per il Web. La collaborazione nasce dalla piattaforma di condivisione.
-\subsection{Cruscotto riservato}
-\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule Foglio&Funzione\\\midrule
-Gran Finale&Stato proclamazione, tre podi, grafici, statistiche e vincitore Spada.\\
-Classifica Pizze&Somme, schede valide, ranghi e lista completa ordinata.\\
-Classifica Prezzi&Punti degli stimatori e pari merito.\\
-Classifica Spesa&Spese, acquisti e multe distinte.\\
-Scenari Pizze&Quattro classifiche a schede fisse e variazioni di posizione.\\
-Scenari Prezzi&Effetti della riammissione delle stime annullate.\\
-Premio Spada&Candidato casuale e verbale fisso.\\
-Registro Segreto&Codici, prodotti, marche, prezzi, negozi, acquirenti, turni.\\
-Partecipanti&Nomi univoci e disponibilità dei poteri.\\
-Voti&Griglia automatica per ogni coppia pizza--persona; compilare solo i giudizi e il tipo scheda.\\
-Bonus e Malus&Dichiarazioni, alleanze accettate o rifiutate, bersagli.\\
-START.HERE&Istruzioni operative.\\\bottomrule\end{tabularx}
-La capacità predisposta è 40 persone, 60 pizze, 2.400 schede e 120 dichiarazioni; il pubblico ospita 240 acquisti. Entro questi limiti il numero di persone e pizze può variare senza ricostruire il file. Oltre i limiti serve estendere gli intervalli in modo coerente.
-
-Si modificano solo gli input. Non cambiare nomi o mappa dei codici dopo l'inizio e non ordinare separatamente colonne. Le convalide fermano i normali errori; l'incolla può eluderle. Gli stati delle righe segnalano nuovamente errori, duplicati e poteri ripetuti. Gran Finale sospende la proclamazione finché rimangono errori, turni aperti o schede/astensioni mancanti.
-
-Il file riservato resta al Visir. I voti individuali non si distribuiscono. Dopo la gara si pubblicano solo aggregati e identità dei prodotti. L'HTML importa risultati aggregati approvati tramite JSON, offre ricerca, viste e stampa; non legge automaticamente l'Excel. Le grafiche dei podi sono modelli da compilare dopo la verifica.
-\clearpage
-
-\section{Proclamazioni e ratifica}
-\begin{decreto}{Le quattro proclamazioni}
-\textbf{Pizza:} ``Per somma dei suffragi validi e indulgenza del forno, proclamo la Supreme Frozen Pizza!''\\[3pt]
-\textbf{Prezzi:} ``La verità dello scontrino ha trovato il proprio Oracolo.''\\[3pt]
-\textbf{Spesa:} ``Al Sultano della Spesa, la gratitudine eterna del reparto surgelati.''\\[3pt]
-\textbf{Spada:} ``La probabilità ha deliberato. Il Premio Spada è assegnato. Le ragioni non sono pervenute.''
-\end{decreto}
-Gli errori materiali scoperti prima della firma vengono corretti e ricalcolati. Nuove regole, spareggi e poteri retroattivi non sono ammessi. Il sorteggio già proclamato non si ripete. Il Visir conserva il verbale e la versione del file utilizzata.
-
-Il Trattato entra in vigore all'apertura del registro e termina quando l'ultima teglia è stata lavata, evento sul quale la Cancelleria non offre previsioni.
-
-Luogo dell'incidente gastronomico: \hrulefill
-
-Data della competizione: \hrulefill
-
-\vspace{15mm}\begin{center}\rule{9cm}{.5pt}\\[3mm]\textbf{Berna}\\\textit{Gran Visir del Autismo}\\[5mm]\small Custode dei codici, esattore dei cinque euro, sovrano della resistenza ventilata.\end{center}
-\vfill\begin{center}\color{gold}\large In Pizza We Trust, In Our Passport No More\end{center}\clearpage
-
-\appendix\titleformat{\section}{\Large\sffamily\bfseries\color{navy}}{Allegato \thesection}{.6em}{}
-\section{Esempi di scrutinio e controfattuali}
-Ada, Berto e Ciro sono nomi esclusivamente dimostrativi. Pizza A costa \eur{3,00}. Ada usa il bonus. Ada e Berto si alleano contro Ciro, consumando entrambi il veto.
-\begin{center}\small\begin{tabular}{@{}lrrrrrr@{}}\toprule Persona&$q$&$u$&$b$&Stima&$v$&Punti ufficiali\\\midrule Ada&7&5&1&2,50&1&17\\Berto&6&4&0&3,50&1&10\\Ciro&10&10&0&3,00&0&0\\\bottomrule\end{tabular}\end{center}
-Si ottiene $S_A=27$. Ada e Berto ricevono un punto prezzo ciascuno per scarto \eur{0,50}; Ciro aveva indovinato ma la sua stima è annullata. Senza malus, Ciro rientra e vince da solo il punto prezzo.
-
-Pizza B costa \eur{4,00}. Ada vota $0,0$ e stima \eur{4,00}; Berto vota $8,8$ e stima \eur{4,00}; Ciro vota $5,5$ e stima \eur{4,50}. Tutte le schede sono valide. Si ottiene $S_B=26$ e un punto prezzo ad Ada e Berto.
-\begin{center}\begin{tabular}{@{}lrrrr@{}}\toprule Pizza&Ufficiale&No malus&No bonus&Nessuno\\\midrule A&27&47&22&42\\B&26&26&26&26\\\bottomrule\end{tabular}\end{center}
-La classifica ufficiale è A, B. Senza bonus diventa B, A; senza malus o senza entrambi rimane A, B. Gli Oracoli ufficiali sono Ada e Berto con due punti, Ciro ha zero. Senza veto tutti hanno un punto: Ciro vince A; Ada e Berto vincono B. Questo esempio dimostra perché il controfattuale prezzi deve ricalcolare i vincitori, anziché aggiungere automaticamente un punto al partecipante designato come Il Matteotti.
-
-Se Ada ha comprato A e Berto B, la spesa è \eur{3,00}, \eur{4,00}, \eur{0,00}. Ciro paga \eur{5,00} di multa ma non diventa il Sultano.
-
-Una scheda con veri zeri resta valida. Un'astensione ha campi vuoti. Una pizza senza voti validi è non classificata e non assegna punti prezzo. Un Camerata Alleato che rifiuta non consuma il veto. Un bonus già speso resta consumato anche se il voto viene annullato. Con $N=0$ non si effettua alcuna estrazione.
-\section{Lista di controllo del Visir}
-\begin{enumerate}[label=$\square$]
-\item Nomi univoci, nessun prodotto duplicato, prezzi e acquirenti completi.
-\item Multe separate dalla spesa; confezioni occultate e codici assegnati.
-\item Una scheda o astensione per ogni persona e pizza; poteri dichiarati in tempo.
-\item Tutti i turni CHIUSI e nessuna riga incoerente; pari merito controllati.
-\item Tre classifiche ufficiali e scenari alternativi distinti.
-\item Estrarre Spada una volta, incollare valori, firmare e salvare il verbale.
-\item Pubblicare solo aggregati; conservare file riservato e verbale.\end{enumerate}
-\vfill\begin{center}\sffamily\color{navy}\textbf{FINE DEL TRATTATO}\\La pizza potrebbe essere fredda. La procedura è impeccabile.\end{center}
+\section{Results}
+\begin{itemize}
+\item The final rankings reveal the brand, price and buyer of every pizza.
+\item The Spada Prize is drawn once, independently of the rankings. The draw is final.
+\item For information only, the site also shows the rankings without Bonuses, without Vetoes and without both.
+\item Errors are corrected until the Host confirms the results. No retroactive rules, tie-breaks or powers.
+\item The Host decides anything not covered here.
+\end{itemize}
 \end{document}
