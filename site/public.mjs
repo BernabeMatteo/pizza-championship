@@ -11,7 +11,12 @@ function section() {
   for (const a of document.querySelectorAll('nav a,.mast a')) {
     if (a.hash === '#'+page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   }
-  if (page === 'regolamento' && !$('reader').hasAttribute('data')) $('reader').data='./Official_Rulebook.pdf';
+  if (page === 'regolamento' && !$('reader').hasAttribute('data')) {
+    // New address on every visit: otherwise browsers keep showing an old rulebook for up to 10 minutes.
+    const fresh='?v='+Date.now();
+    $('reader').data='./Official_Rulebook.pdf'+fresh;
+    for (const a of document.querySelectorAll('#regolamento a[href^="./"]')) a.href+=fresh;
+  }
 }
 function element(tag,text) {
   const el=document.createElement(tag); el.textContent=text; return el;
