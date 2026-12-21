@@ -26,6 +26,10 @@ async function call(path, body, token, method='POST') {
 export async function login(email,password) {
   return openSession(await call('/auth/v1/token?grant_type=password',{email,password}));
 }
+export async function requestMagicLink(email) {
+  const redirect = location.origin + location.pathname;
+  await call('/auth/v1/otp?redirect_to='+encodeURIComponent(redirect),{email,create_user:false});
+}
 export async function openSession(credentials) {
   session = credentials;
   session.until = Date.now() + session.expires_in*1000;

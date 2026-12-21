@@ -1,4 +1,4 @@
-import {login,logout,rpc,openSession,setPassword} from './api.mjs';
+import {login,logout,rpc,openSession,setPassword,requestMagicLink} from './api.mjs';
 import {labelGroups,labelDefaults,siteLabels} from './labels.mjs';
 import {cents,clean,key,euros,roster,shuffled,validatePowers,validateRound,results,
   names,displayName,registeredName,roundLabel,validateConfig} from './scoring.mjs';
@@ -51,7 +51,13 @@ export function setupAdmin(refreshPublic) {
   function perform(change,msg,phase) {return action(()=>commit(change,phase),msg);}
   loginForm.addEventListener('submit',async e=>{
     e.preventDefault();const inputs=new FormData(loginForm);
+    if(!inputs.get('password')) {notice('Inserisci la password oppure usa il link via email.',true);return;}
     await action(async()=>{state=await login(inputs.get('email'),inputs.get('password'));loginForm.reset();render();},'Accesso effettuato.');
+  });
+  $('magic-link').addEventListener('click',()=>{
+    const email=clean(new FormData(loginForm).get('email'));
+    if(!email) {notice('Inserisci prima la tua email.',true);return;}
+    action(()=>requestMagicLink(email),'Link inviato. Apri l’email più recente sullo stesso dispositivo.');
   });
   const activation=$('activate'), invite=new URLSearchParams(location.hash.slice(1));
   window.addEventListener('hashchange',()=>{
