@@ -25,8 +25,8 @@ test('veto doppio, rifiuto e schede mancanti',()=>{
   d.powers.at(-1).accepted=true;assert.throws(()=>validatePowers(d));d.powers.pop();d.ballots.pop();
   assert.throws(()=>results(d));d.rounds[0].closed=false;assert.throws(()=>results(d));
 });
-test('rinominare giocatori, poteri e codici conserva punteggi e voti',()=>{
-  const d=event();d.config={names:{malus:'Congelamento'},aliases:[{id:'spada',name:'Il Presidente'}],codes:['Vesuvio']};
+test('rinominare giocatori, poteri, premio spesa e codici conserva punteggi e voti',()=>{
+  const d=event();d.config={names:{malus:'Congelamento',spendingAward:'Crosta d Oro'},aliases:[{id:'spada',name:'Il Presidente'}],codes:['Vesuvio']};
   validateConfig(d);const r=results(d);assert.equal(r.pizzas[0].code,'Vesuvio');
   assert.equal(registeredName(d,'il presidente'),'Spada');assert.deepEqual(r.estimators.find(p=>p.name==='Il Presidente').scores,[0,1,0,1]);
   assert.deepEqual(r.pizzas[0].scores,[7,26,7,20]);assert.equal(roundLabel(d,1),'B');

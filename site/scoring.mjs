@@ -20,7 +20,7 @@ export function roster(draft) {
   }
   return [...people.values()].sort((a,b) => a.localeCompare(b, 'it'));
 }
-export const defaultNames = {vizier:'Matteo Bernabè',title:'Gran Visir del Forno',bonus:'Ne prendo due, così una la mangio',malus:'The Chaos Veto'};
+export const defaultNames = {vizier:'Matteo Bernabè',title:'Gran Visir del Forno',bonus:'Ne prendo due, così una la mangio',malus:'The Chaos Veto',spendingAward:'Sultano della Spesa'};
 export function names(draft) { return {...defaultNames,...draft.config?.names}; }
 export function displayName(draft,name) {
   return draft.config?.aliases?.find(a=>a.id===key(name))?.name ?? roster(draft).find(n=>key(n)===key(name)) ?? name;
@@ -39,7 +39,7 @@ export function validateConfig(draft) {
   const count=Math.max(draft.config?.codes?.length??0,draft.purchases.length);
   const codes=Array.from({length:count},(_,i)=>key(roundLabel(draft,i)));
   if(codes.some(c=>c.length>30)||new Set(codes).size!==codes.length) throw Error('Usa riferimenti pizza diversi, fino a 30 caratteri ciascuno.');
-  if(Object.values(names(draft)).some(n=>!clean(n)||clean(n).length>100)) throw Error('I nomi del Visir e dei poteri devono avere da 1 a 100 caratteri.');
+  if(Object.values(names(draft)).some(n=>!clean(n)||clean(n).length>100)) throw Error('I nomi configurabili devono avere da 1 a 100 caratteri.');
 }
 export function validatePowers(draft) {
   const people = new Set(roster(draft).map(key));

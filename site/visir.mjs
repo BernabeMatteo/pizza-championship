@@ -196,7 +196,7 @@ export function setupAdmin(refreshPublic) {
       }
       x.config={...x.config,names:labels,aliases,codes,labels:custom};validateConfig(x);
     },'Configurazione salvata.'));
-    for (const [k,title] of [['vizier','Nome dell’organizzatore'],['title','Titolo del Gran Visir'],['bonus','Nome del bonus quantità'],['malus','Nome del malus veto']]) {
+    for (const [k,title] of [['vizier',"Nome dell'organizzatore"],['title','Titolo del Gran Visir'],['bonus','Nome del bonus quantità'],['malus','Nome del malus veto'],['spendingAward','Nome del premio per chi spende meno']]) {
       const f=field(grid,title,k); f.value=defaults[k];f.maxLength=100;
     }
     const label=node('label','Riferimenti pizza, uno per riga in ordine di assaggio'),codes=node('textarea');

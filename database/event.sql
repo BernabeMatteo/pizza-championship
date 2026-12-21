@@ -29,7 +29,8 @@ end $$;
 create function public.pizza_public() returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('phase', phase,
     'names',jsonb_build_object('vizier',draft#>>'{config,names,vizier}','title',draft#>>'{config,names,title}',
-      'bonus',draft#>>'{config,names,bonus}','malus',draft#>>'{config,names,malus}'),
+      'bonus',draft#>>'{config,names,bonus}','malus',draft#>>'{config,names,malus}',
+      'spendingAward',draft#>>'{config,names,spendingAward}'),
     'products', case when phase = 'acquisti' then (
       select coalesce(jsonb_agg(jsonb_build_object('brand',p->>'brand','product',p->>'product') order by lower(p->>'brand'),lower(p->>'product')),'[]')
       from jsonb_array_elements(draft->'purchases') p

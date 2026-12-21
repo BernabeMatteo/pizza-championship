@@ -3,7 +3,7 @@ import {cents, euros, ranked, scenarios,defaultNames} from './scoring.mjs';
 import {setupAdmin} from './visir.mjs';
 import {siteLabels,scenarioKeys} from './labels.mjs';
 const $ = id => document.getElementById(id);
-let data, version=0, wording=siteLabels();
+let data, version=0, wording=siteLabels(), naming={...defaultNames};
 function section() {
   const hash = location.hash.slice(1);
   const page = hash==='configurazione' ? 'visir' : ['acquisti','regolamento','classifiche','visir'].includes(hash) ? hash : data?.phase === 'finale' ? 'classifiche' : 'acquisti';
@@ -24,6 +24,8 @@ function renderRankings() {
     data ? 'Le classifiche saranno visibili qui dopo la proclamazione di '+host+'.' : 'In attesa dei risultati ufficiali.';
   if (!r) return;
   const pizzas=champ==='pizzas', spending=champ==='spending';
+  $('champ-title').hidden=!spending;
+  $('champ-title').textContent=spending?naming.spendingAward:'';
   $('scenario-label').hidden=spending;
   const rows=ranked(r[champ].map(row=>({...row,score:spending?row.total:row.scores[s]})));
   const heads=[wording.pos,pizzas?wording.pizza:wording.player,spending?wording.spending:wording.points];
@@ -47,15 +49,15 @@ function renderPublic() {
   wording=siteLabels(data?.labels);
   for(const el of document.querySelectorAll('[data-label]')) el.textContent=wording[el.dataset.label];
   document.title=wording.event+' '+wording.subtitle+' · '+wording.institution;
-  const labels={...defaultNames,...Object.fromEntries(Object.entries(data?.names??{}).filter(([,v])=>v))};
-  $('host-name').textContent=labels.vizier+' · '+labels.title;
-  $('admin-title').textContent=labels.title+' · Area privata';
-  $('rule-names').textContent=wording.bonusType+': '+labels.bonus+' · '+wording.malusType+': '+labels.malus;
-  $('rules-intro').textContent='Il trattato del campionato, dai poteri di '+labels.vizier+' all’estrazione del premio «'+wording.award+'».';
+  naming={...defaultNames,...Object.fromEntries(Object.entries(data?.names??{}).filter(([,v])=>v))};
+  $('host-name').textContent=naming.vizier+' · '+naming.title;
+  $('admin-title').textContent=naming.title+' · Area privata';
+  $('rule-names').textContent=wording.bonusType+': '+naming.bonus+' · '+wording.malusType+': '+naming.malus+' · Premio spesa: '+naming.spendingAward;
+  $('rules-intro').textContent="Il trattato del campionato, dai poteri di "+naming.vizier+" all'estrazione del premio «"+wording.award+'».';
   $('rule-names').hidden=!data;
   const open=data?.phase==='acquisti';
   $('purchase').querySelector('fieldset').disabled=!open;
-  $('purchase-note').textContent=open?'Controlla prima i prodotti già registrati.':data?labels.vizier+' ha chiuso gli acquisti.':'Collegamento al registro in corso.';
+  $('purchase-note').textContent=open?'Controlla prima i prodotti già registrati.':data?naming.vizier+' ha chiuso gli acquisti.':'Collegamento al registro in corso.';
   $('product-count').textContent=open?(data.products.length ? data.products.length+' prodotti nel registro.' : 'Il registro è vuoto. La prima pizza può essere la tua.') :
     data?'Il registro resta riservato durante la degustazione.':'';
   $('products').replaceChildren();
