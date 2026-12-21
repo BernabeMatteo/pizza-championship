@@ -9,13 +9,17 @@ Il registro acquisti e le classifiche sono pubblici. L’area del Visir richiede
 3. In **Gestione gara** correggi gli acquisti, poi chiudi il registro. Il sistema assegna i codici in ordine casuale e nasconde l’elenco dei prodotti. Per ogni turno registra una scheda o un’astensione per ogni giocatore, registra i poteri e chiudi il turno.
 4. **Pubblica le classifiche** svela le pizze e i risultati. Tutti possono consultare i tre campionati e confrontare il risultato ufficiale con i tre scenari alternativi. Il sorteggio del Premio Spada viene registrato una sola volta. Per correggere i risultati ritirali, modifica le schede e proclamali di nuovo.
 
+## Configurazione e reset
+
+La [configurazione privata](https://bernabematteo.github.io/pizza-championship/#configurazione) permette al Visir di cambiare i nomi del sito, dei campionati, degli scenari, dei giocatori, dei poteri e dei riferimenti pizza. **Reset della gara** richiede la parola `RESET`. Rimuove dati di gioco, risultati, sorteggio e personalizzazioni, riaprendo gli acquisti. L’account del Visir e il regolamento restano disponibili.
+
 ## Regolamento
 
 Il testo modificabile è [Official_Rulebook.tex](regolamento/Official_Rulebook.tex). Il pulsante **Modifica su GitHub** apre l’editor. Ogni salvataggio su `main` avvia la compilazione. Il sito mostra il PDF di quella stessa versione. I nomi impostati nella gara si applicano al sito. Le modifiche al testo del trattato si fanno nel sorgente.
 
 ## Collegamento a Supabase e GitHub Pages
 
-In un progetto Supabase dedicato, esegui [event.sql](database/event.sql) una volta. Crea e verifica il solo utente dell’organizzatore in **Authentication → Users** e disattiva le registrazioni pubbliche. Assegna il suo UUID esatto con il SQL Editor:
+In un progetto Supabase dedicato, esegui [event.sql](database/event.sql) una volta e poi [site-settings.sql](database/site-settings.sql). Crea e verifica il solo utente dell’organizzatore in **Authentication → Users** e disattiva le registrazioni pubbliche. Assegna il suo UUID esatto con il SQL Editor:
 
 ```sql
 update pizza_private.event set owner_id = 'UUID-DELL-ORGANIZZATORE'::uuid where singleton;

@@ -1,4 +1,5 @@
 import {login,logout,rpc,openSession,setPassword} from './api.mjs';
+import {labelGroups,labelDefaults,siteLabels} from './labels.mjs';
 import {cents,clean,key,euros,roster,shuffled,validatePowers,validateRound,results,
   names,displayName,registeredName,roundLabel,validateConfig} from './scoring.mjs';
 
@@ -26,7 +27,7 @@ function row(parent,text,...actions) {
   const el=node('div');el.className='admin-entry';el.append(node('span',text),...actions);parent.append(el);
 }
 export function setupAdmin(refreshPublic) {
-  let state, selected, editing, working=false, currentView='evento';
+  let state, selected, editing, working=false;
   const panel=$('admin-panel'), loginForm=$('login'), message=$('admin-status');
   const notice=(text,bad=false)=>{message.className=bad?'feedback error':'feedback';message.textContent=text;};
   async function load() {state=await rpc('pizza_admin_read',{},true);render();}
@@ -53,6 +54,9 @@ export function setupAdmin(refreshPublic) {
     await action(async()=>{state=await login(inputs.get('email'),inputs.get('password'));loginForm.reset();render();},'Accesso effettuato.');
   });
   const activation=$('activate'), invite=new URLSearchParams(location.hash.slice(1));
+  window.addEventListener('hashchange',()=>{
+    if(state && activation.hidden && ['#visir','#configurazione'].includes(location.hash)) render();
+  });
   if(invite.has('access_token')) {
     history.replaceState(null,'',location.pathname+location.search+'#visir');
     const type=invite.get('type');
@@ -67,6 +71,7 @@ export function setupAdmin(refreshPublic) {
     action(async()=>{await setPassword(new FormData(activation).get('password'));activation.reset();activation.hidden=true;render();},'Accesso personale attivato.');
   });
   function purchases(parent,d) {
+    const w=siteLabels(d.config?.labels);
     const edit=state.phase==='acquisti';
     const list=detail(parent,'Registro privato degli acquisti · '+d.purchases.length,edit);
     for (const p of d.purchases) {
@@ -89,7 +94,7 @@ export function setupAdmin(refreshPublic) {
       },'Acquisto salvato.');
     });
     grid.id='edit-purchase';
-    for(const [name,title,max] of [['buyer','Acquirente',80],['brand','Marca',100],['product','Nome e formato',160],['store','Negozio',140],['price','Prezzo (€)',9]]) {
+    for(const [name,title,max] of [['buyer',w.buyer,80],['brand',w.brand,100],['product',w.product,160],['store',w.store,140],['price',w.price+' (€)',9]]) {
       const f=field(grid,title,name);f.maxLength=max;
       if(name==='price') f.inputMode='decimal';
       if(current) f.value=name==='price'?(current.price/100).toFixed(2):name==='buyer'?displayName(d,current.buyer):current[name];
@@ -117,12 +122,13 @@ export function setupAdmin(refreshPublic) {
     field(grid,'Nome','name').maxLength=80;
   }
   function tasting(parent,d) {
+    const w=siteLabels(d.config?.labels);
     const opt=roster(d).map(n=>[key(n),displayName(d,n)]);
     const section=detail(parent,'Schede e poteri riservati',true);
     if(!d.rounds.some(r=>r.id===selected)) selected=d.rounds.find(r=>!r.closed)?.id??d.rounds[0]?.id;
     const choices=d.rounds.map((r,i)=>{
       const p=d.purchases.find(item=>item.id===r.id);
-      return [r.id,'Pizza '+roundLabel(d,i)+' · '+p.brand+' '+p.product+(r.closed?' · chiuso':'')];
+      return [r.id,w.pizza+' '+roundLabel(d,i)+' · '+p.brand+' '+p.product+(r.closed?' · chiuso':'')];
     });
     const pick=field(section,'Turno di assaggio','round',choices);pick.value=selected;
     pick.onchange=()=>{selected=pick.value;render();};
@@ -140,8 +146,8 @@ export function setupAdmin(refreshPublic) {
       }
       x.ballots=x.ballots.filter(old=>old.round!==selected||old.person!==b.person);x.ballots.push(b);
     },'Scheda salvata.'));
-    const person=field(grid,'Partecipante','person',opt),mode=field(grid,'Scheda','mode',[['vote','Voto'],['skip','Astensione']]);
-    const q=field(grid,'Qualità (0–10)','q'),u=field(grid,'Quantità (0–10)','u'),estimate=field(grid,'Stima (€)','price');
+    const person=field(grid,w.player,'person',opt),mode=field(grid,'Scheda','mode',[['vote',w.vote],['skip',w.abstention]]);
+    const q=field(grid,w.quality+' (0–10)','q'),u=field(grid,w.quantity+' (0–10)','u'),estimate=field(grid,w.estimate+' (€)','price');
     for(const f of [q,u]) {f.type='number';f.min=0;f.max=10;f.step=1;}estimate.inputMode='decimal';
     const applyMode=()=>{for(const f of [q,u,estimate]) f.disabled=mode.value==='skip';};
     const prefill=()=>{
@@ -157,15 +163,15 @@ export function setupAdmin(refreshPublic) {
       x.powers.push(p);validatePowers(x);
     },'Potere registrato.'));
     const labels=names(d);
-    const type=field(powers,'Potere','type',[['bonus','Bonus · '+labels.bonus],['veto','Malus · '+labels.malus]]);field(powers,'Proponente','owner',opt);
-    const ally=field(powers,'Alleato','ally',opt),accept=field(powers,'Accettazione','accept',[['yes','Accettato'],['no','Rifiutato']]),target=field(powers,'Bersaglio','target',opt);
+    const type=field(powers,'Potere','type',[['bonus',w.bonusType+' · '+labels.bonus],['veto',w.malusType+' · '+labels.malus]]);field(powers,w.proponent,'owner',opt);
+    const ally=field(powers,w.ally,'ally',opt),accept=field(powers,'Accettazione','accept',[['yes','Accettato'],['no','Rifiutato']]),target=field(powers,w.target,'target',opt);
     function powerFields() {
       for(const f of [ally,accept,target]) {f.disabled=type.value!=='veto'||(f===target&&accept.value==='no');f.parentElement.hidden=f.disabled;}
     }
     type.onchange=powerFields;accept.onchange=powerFields;powerFields();
     for(const p of d.powers.filter(p=>p.round===selected)) {
       const name=id=>opt.find(([value])=>id===value)?.[1]??id;
-      const description=p.type==='bonus'?'Bonus · '+name(p.person):'Veto · '+name(p.person)+' + '+name(p.ally)+(p.accepted?' → '+name(p.target):' · rifiutato');
+      const description=p.type==='bonus'?labels.bonus+' · '+name(p.person):labels.malus+' · '+name(p.person)+' + '+name(p.ally)+(p.accepted?' → '+name(p.target):' · rifiutato');
       row(section,description,button('Revoca',()=>perform(x=>{x.powers=x.powers.filter(a=>a.id!==p.id);},'Dichiarazione revocata.'),true));
     }
     section.append(button('Chiudi il turno',()=>perform(x=>{validatePowers(x);validateRound(x,round);x.rounds.find(r=>r.id===selected).closed=true;},'Turno chiuso.')));
@@ -177,7 +183,12 @@ export function setupAdmin(refreshPublic) {
       const aliases=people.flatMap((n,i)=>{const label=clean(v['player'+i]);return label===n?[]:[{id:key(n),name:label}];});
       const codes=v.codes.split(/\r?\n/).map(clean);while(codes.length&&!codes.at(-1)) codes.pop();
       const labels=Object.fromEntries(Object.keys(defaults).map(k=>[k,clean(v[k])]));
-      x.config={names:labels,aliases,codes};validateConfig(x);
+      const custom={};
+      for(const [id,fallback] of Object.entries(labelDefaults)) {
+        const value=clean(v['label_'+id]);
+        if(value && value!==fallback) custom[id]=value;
+      }
+      x.config={...x.config,names:labels,aliases,codes,labels:custom};validateConfig(x);
     },'Configurazione salvata.'));
     for (const [k,title] of [['vizier','Nome dell’organizzatore'],['title','Titolo del Gran Visir'],['bonus','Nome del bonus quantità'],['malus','Nome del malus veto']]) {
       const f=field(grid,title,k); f.value=defaults[k];f.maxLength=100;
@@ -191,21 +202,40 @@ export function setupAdmin(refreshPublic) {
     for (const [i,n] of people.entries()) {
       const f=field(grid,'Giocatore · '+n,'player'+i);f.value=displayName(d,n);f.maxLength=80;
     }
+    for(const [group,entries] of Object.entries(labelGroups)) {
+      const block=detail(grid,group);block.className='wide label-group';
+      const fields=node('div');fields.className='fields';block.append(fields);
+      for(const [id,fallback] of Object.entries(entries)) {
+        const input=field(fields,fallback,'label_'+id);input.required=false;input.maxLength=100;
+        input.value=d.config?.labels?.[id]??'';input.placeholder=fallback;
+      }
+    }
     if(state.phase==='acquisti') guests(box,d);
+    const reset=detail(parent,'Reset della gara');
+    reset.append(node('p','Tornerai agli acquisti aperti. Il reset cancella acquisti, giocatori, voti, poteri, classifiche, sorteggio e nomi personalizzati. Il tuo accesso e il regolamento restano disponibili.'));
+    const resetForm=form(reset,'','Azzera e ricomincia',v=>action(async()=>{
+      if(v.confirmation!=='RESET') throw Error('Scrivi RESET in maiuscolo per ricominciare.');
+      await rpc('pizza_admin_reset',{expected:state.revision,confirmation:v.confirmation},true);
+      editing=null;selected=null;await load();await refreshPublic();
+    },'Gara azzerata. Gli acquisti sono di nuovo aperti.'));
+    const confirmInput=field(resetForm,'Scrivi RESET per confermare','confirmation');
+    confirmInput.pattern='RESET';confirmInput.autocomplete='off';confirmInput.spellcheck=false;
   }
   function render() {
     loginForm.hidden=Boolean(state);panel.hidden=!state;panel.replaceChildren();if(!state) return;
     const d=state.draft,toolbar=node('div');toolbar.className='toolbar';
     toolbar.append(node('strong',{acquisti:'Acquisti aperti',assaggi:'Degustazione alla cieca',finale:'Classifiche pubblicate'}[state.phase]),
       button('Aggiorna',()=>action(load,'Registro aggiornato.'),true),button('Esci',()=>action(async()=>{await logout();state=null;editing=null;selected=null;render();},'Sessione chiusa.'),true));
-    toolbar.prepend(button('Gestione gara',()=>{currentView='evento';render();},currentView!=='evento'),
-      button('Configurazione',()=>{currentView='config';render();},currentView!=='config'));
+    const configPage=location.hash==='#configurazione';
+    toolbar.prepend(button('Gestione gara',()=>{location.hash='visir';},configPage),
+      button('Configurazione',()=>{location.hash='configurazione';},!configPage));
     panel.append(toolbar);
-    if(currentView==='config') {configuration(panel,d);return;}
+    if(configPage) {configuration(panel,d);return;}
     if(state.phase==='finale') {
       panel.append(node('p','Il pubblico ora vede le classifiche e i quattro scenari.'));
-      if(state.spada) panel.append(node('h3','Premio Spada · '+displayName(d,state.spada.winner)),node('p',state.spada.count+' partecipanti · '+new Date(state.spada.recordedAt).toLocaleString('it-IT')));
-      else panel.append(button('Estrai il Premio Spada',()=>{
+      const award=siteLabels(d.config?.labels).award;
+      if(state.spada) panel.append(node('h3',award+' · '+displayName(d,state.spada.winner)),node('p',state.spada.count+' partecipanti · '+new Date(state.spada.recordedAt).toLocaleString('it-IT')));
+      else panel.append(button('Estrai il '+award,()=>{
         if(confirm('Effettuare ora il sorteggio definitivo?')) action(async()=>{await rpc('pizza_draw',{expected:state.revision},true);await load();await refreshPublic();},'Sorteggio verbalizzato.');
       }));
       panel.append(button('Ritira le classifiche per correggerle',()=>{
