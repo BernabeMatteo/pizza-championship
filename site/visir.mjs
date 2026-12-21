@@ -222,6 +222,17 @@ export function setupAdmin(refreshPublic) {
       }
     }
     if(state.phase==='acquisti') guests(box,d);
+    const password=detail(parent,'Cambia password del Gran Visir');
+    password.append(node('p',"La nuova password deve avere almeno 12 caratteri. Verrà usata soltanto per accedere all'area privata del sito."));
+    const passwordForm=form(password,'','Aggiorna password',v=>action(async()=>{
+      if(v.password.length<12) throw Error('Usa almeno 12 caratteri.');
+      if(v.password!==v.passwordConfirmation) throw Error('Le due password non coincidono.');
+      await setPassword(v.password);
+    },'Password del Gran Visir aggiornata.'));
+    const newPassword=field(passwordForm,'Nuova password','password');
+    newPassword.type='password';newPassword.minLength=12;newPassword.autocomplete='new-password';
+    const passwordConfirmation=field(passwordForm,'Ripeti la nuova password','passwordConfirmation');
+    passwordConfirmation.type='password';passwordConfirmation.minLength=12;passwordConfirmation.autocomplete='new-password';
     const reset=detail(parent,'Reset della gara');
     reset.append(node('p','Tornerai agli acquisti aperti. Il reset cancella acquisti, giocatori, voti, poteri, classifiche, sorteggio e nomi personalizzati. Il tuo accesso e il regolamento restano disponibili.'));
     const resetForm=form(reset,'','Azzera e ricomincia',v=>action(async()=>{
