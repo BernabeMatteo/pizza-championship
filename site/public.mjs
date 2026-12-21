@@ -44,6 +44,7 @@ function renderRankings() {
 function renderPublic() {
   const labels={...defaultNames,...Object.fromEntries(Object.entries(data?.names??{}).filter(([,v])=>v))};
   $('host-name').textContent=labels.vizier+' · '+labels.title;
+  $('admin-title').textContent=labels.title+' · Area privata';
   $('rule-names').textContent='Bonus: '+labels.bonus+' · Malus: '+labels.malus;
   $('rule-names').hidden=!data;
   const open=data?.phase==='acquisti';

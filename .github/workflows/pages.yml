@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: pizza-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,15 +15,27 @@ jobs:
       - uses: actions/checkout@v4
       - name: Verifica punteggi e configurazione
         run: node --test test/scoring.test.mjs
+      - name: Verifica il PDF già compilato
+        id: rules
+        run: |
+          current=$(git rev-parse HEAD:regolamento/Official_Rulebook.tex)
+          if [ "$current" = "$(cat regolamento/pdf-source-revision.txt)" ]; then
+            cp regolamento/Official_Rulebook.pdf site/
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: Installa LaTeX
+        if: steps.rules.outputs.ready != 'true'
         run: |
           sudo apt-get -qq update
           sudo apt-get -qq install --no-install-recommends latexmk texlive-latex-extra texlive-lang-italian texlive-fonts-recommended lmodern
       - name: Compila il regolamento dal sorgente modificabile
+        if: steps.rules.outputs.ready != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/rules"
           latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir="$RUNNER_TEMP/rules" regolamento/Official_Rulebook.tex
-          cp "$RUNNER_TEMP/rules/Official_Rulebook.pdf" regolamento/Official_Rulebook.tex site/
+          cp "$RUNNER_TEMP/rules/Official_Rulebook.pdf" site/
+      - name: Pubblica il sorgente modificabile
+        run: cp regolamento/Official_Rulebook.tex site/
       - name: Collega il registro acquisti
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}

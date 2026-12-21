@@ -23,4 +23,6 @@ update pizza_private.event set owner_id = 'UUID-DELL-ORGANIZZATORE'::uuid where 
 
 In GitHub imposta le variabili Actions `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (chiave pubblicabile con prefisso `sb_publishable_`). Attiva **Pages → GitHub Actions** e avvia il workflow **Pubblica il campionato**. Il database conserva gli acquisti, le schede, le configurazioni e il verbale del sorteggio. Su GitHub vanno soltanto i sorgenti pubblici.
 
+Per attivare l’accesso tramite invito, imposta l’indirizzo completo di Pages come **Site URL** in Supabase e invita il Visir da **Authentication → Users**. Assegna il suo UUID prima di aprire l’email. Il link personale consente di scegliere la password direttamente sul sito.
+
 Per ritirare il sito a fine serata, disattiva Pages e metti in pausa il progetto Supabase. Chiudere gli acquisti dal pannello impedisce immediatamente ulteriori inserimenti anche tramite l’API.

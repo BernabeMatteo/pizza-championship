@@ -1,4 +1,4 @@
-import {login,logout,rpc} from './api.mjs';
+import {login,logout,rpc,openSession,setPassword} from './api.mjs';
 import {cents,clean,key,euros,roster,shuffled,validatePowers,validateRound,results,
   names,displayName,registeredName,roundLabel,validateConfig} from './scoring.mjs';
 
@@ -51,6 +51,20 @@ export function setupAdmin(refreshPublic) {
   loginForm.addEventListener('submit',async e=>{
     e.preventDefault();const inputs=new FormData(loginForm);
     await action(async()=>{state=await login(inputs.get('email'),inputs.get('password'));loginForm.reset();render();},'Accesso effettuato.');
+  });
+  const activation=$('activate'), invite=new URLSearchParams(location.hash.slice(1));
+  if(invite.has('access_token')) {
+    history.replaceState(null,'',location.pathname+location.search+'#visir');
+    const type=invite.get('type');
+    action(async()=>{
+      if(!['invite','recovery','signup','magiclink'].includes(type)) throw Error('Link di accesso non riconosciuto.');
+      state=await openSession({access_token:invite.get('access_token'),refresh_token:invite.get('refresh_token'),expires_in:Number(invite.get('expires_in')||3600)});
+      if(type==='invite'||type==='recovery') {loginForm.hidden=true;activation.hidden=false;} else render();
+    });
+  }
+  activation.addEventListener('submit',e=>{
+    e.preventDefault();
+    action(async()=>{await setPassword(new FormData(activation).get('password'));activation.reset();activation.hidden=true;render();},'Accesso personale attivato.');
   });
   function purchases(parent,d) {
     const edit=state.phase==='acquisti';
@@ -160,7 +174,7 @@ export function setupAdmin(refreshPublic) {
     const box=node('article');box.className='card';box.append(node('h3','Configurazione'));parent.append(box);
     const defaults=names(d), people=roster(d);
     const grid=form(box,'','Salva configurazione',v=>perform(x=>{
-      const aliases=people.map((n,i)=>({id:key(n),name:clean(v['player'+i])})).filter(a=>key(a.id)!==a.name);
+      const aliases=people.flatMap((n,i)=>{const label=clean(v['player'+i]);return label===n?[]:[{id:key(n),name:label}];});
       const codes=v.codes.split(/\r?\n/).map(clean);while(codes.length&&!codes.at(-1)) codes.pop();
       const labels=Object.fromEntries(Object.keys(defaults).map(k=>[k,clean(v[k])]));
       x.config={names:labels,aliases,codes};validateConfig(x);

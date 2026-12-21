@@ -49,9 +49,10 @@
       <object id="reader" type="application/pdf" aria-label="Regolamento ufficiale del campionato"><p>Usa «Apri il PDF» per leggere il regolamento.</p></object>
     </section>
     <section id="visir" hidden>
-      <p class="eyebrow">Cancelleria riservata</p><h2>Area del Gran Visir</h2>
+      <p class="eyebrow">Cancelleria riservata</p><h2 id="admin-title">Area del Gran Visir</h2>
       <form id="login" class="card compact"><h3>Accesso organizzatore</h3><label>Email<input type="email" name="email" autocomplete="username" required></label>
       <label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Accedi</button></form>
+      <form id="activate" class="card compact" hidden><h3>Imposta la tua password</h3><label>Nuova password<input name="password" type="password" autocomplete="new-password" minlength="12" required></label><button>Attiva l’accesso</button></form>
       <p id="admin-status" role="status" tabindex="-1"></p>
       <div id="admin-panel" hidden></div>
     </section>

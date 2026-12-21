@@ -8,11 +8,11 @@ async function settings() {
   config = data;
   return config;
 }
-async function call(path, body, token) {
+async function call(path, body, token, method='POST') {
   const {url,key} = await settings();
   const headers = {apikey:key,'Content-Type':'application/json'};
   if (token) headers.Authorization = 'Bearer ' + token;
-  const res = await fetch(url+path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+  const res = await fetch(url+path,{method,headers,body:JSON.stringify(body),cache:'no-store'});
   const raw = await res.text();
   let data;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
@@ -24,9 +24,16 @@ async function call(path, body, token) {
   return data;
 }
 export async function login(email,password) {
-  session = await call('/auth/v1/token?grant_type=password',{email,password});
+  return openSession(await call('/auth/v1/token?grant_type=password',{email,password}));
+}
+export async function openSession(credentials) {
+  session = credentials;
   session.until = Date.now() + session.expires_in*1000;
   try { return await rpc('pizza_admin_read',{},true); } catch (e) { await logout(); throw e; }
+}
+export async function setPassword(password) {
+  if (!session) throw Error('Apri l’invito personale ricevuto via email.');
+  await call('/auth/v1/user',{password},session.access_token,'PUT');
 }
 export async function logout() {
   const token = session?.access_token;
