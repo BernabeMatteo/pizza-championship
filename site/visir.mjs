@@ -1,4 +1,4 @@
-import {login,logout,rpc,openSession,setPassword,requestMagicLink} from './api.mjs';
+import {login,logout,rpc,openSession,restoreSession,setPassword,requestMagicLink,requestPasswordReset} from './api.mjs';
 import {labelGroups,labelDefaults,siteLabels} from './labels.mjs';
 import {cents,clean,key,euros,roster,shuffled,validatePowers,validateRound,results,
   names,displayName,registeredName,roundLabel,validateConfig} from './scoring.mjs';
@@ -59,6 +59,11 @@ export function setupAdmin(refreshPublic) {
     if(!email) {notice('Inserisci prima la tua email.',true);return;}
     action(()=>requestMagicLink(email),'Link inviato. Apri l’email più recente sullo stesso dispositivo.');
   });
+  $('password-reset').addEventListener('click',()=>{
+    const email=clean(new FormData(loginForm).get('email'));
+    if(!email) {notice('Inserisci prima la tua email.',true);return;}
+    action(()=>requestPasswordReset(email),'Email di recupero inviata. Apri il link e scegli una nuova password.');
+  });
   const activation=$('activate'), invite=new URLSearchParams(location.hash.slice(1));
   window.addEventListener('hashchange',()=>{
     if(state && activation.hidden && ['#visir','#configurazione'].includes(location.hash)) render();
@@ -71,7 +76,7 @@ export function setupAdmin(refreshPublic) {
       state=await openSession({access_token:invite.get('access_token'),refresh_token:invite.get('refresh_token'),expires_in:Number(invite.get('expires_in')||3600)});
       if(type==='invite'||type==='recovery') {loginForm.hidden=true;activation.hidden=false;} else render();
     });
-  }
+  } else action(async()=>{state=await restoreSession();if(state) render();});
   activation.addEventListener('submit',e=>{
     e.preventDefault();
     action(async()=>{await setPassword(new FormData(activation).get('password'));activation.reset();activation.hidden=true;render();},'Accesso personale attivato.');

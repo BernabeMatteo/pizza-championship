@@ -52,9 +52,9 @@
     <section id="visir" hidden>
       <p class="eyebrow" data-label="privateKicker">Cancelleria riservata</p><h2 id="admin-title">Area del Gran Visir</h2>
       <form id="login" class="card compact"><h3 data-label="loginTitle">Accesso organizzatore</h3><label>Email<input type="email" name="email" autocomplete="username" required></label>
-      <label>Password<input type="password" name="password" autocomplete="current-password"></label>
-      <button>Accedi</button><button id="magic-link" class="alt" type="button">Invia link di accesso via email</button></form>
-      <form id="activate" class="card compact" hidden><h3>Imposta la tua password</h3><label>Nuova password<input name="password" type="password" autocomplete="new-password" minlength="12" required></label><button>Attiva l’accesso</button></form>
+      <label>Password del Gran Visir<input type="password" name="password" autocomplete="current-password"></label><small>È separata dalla password usata per il dashboard Supabase.</small>
+      <button>Accedi</button><button id="magic-link" class="alt" type="button">Invia link di accesso via email</button><button id="password-reset" class="alt" type="button">Reimposta password via email</button></form>
+      <form id="activate" class="card compact" hidden><h3>Imposta la password del Gran Visir</h3><label>Nuova password<input name="password" type="password" autocomplete="new-password" minlength="12" required></label><small>Questa password servirà soltanto per l'area privata del sito.</small><button>Attiva l'accesso</button></form>
       <p id="admin-status" role="status" tabindex="-1"></p>
       <div id="admin-panel" hidden></div>
     </section>
