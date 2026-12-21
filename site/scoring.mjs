@@ -78,7 +78,10 @@ export function results(draft) {
       new Set(draft.rounds.map(r => r.id)).size !== draft.rounds.length) throw Error('Verifica l’ordine degli assaggi.');
   const people = roster(draft);
   const estimators = people.map(name => ({person:key(name),name:displayName(draft,name), scores:[0,0,0,0]}));
-  const spending = people.map(name => ({name:displayName(draft,name), total:draft.purchases.filter(p => key(p.buyer) === key(name)).reduce((sum,p) => sum+p.price,0)}));
+  const spending = people.map(name => {
+    const bought = draft.purchases.filter(p => key(p.buyer) === key(name));
+    return {name:displayName(draft,name), total:bought.length ? bought.reduce((sum,p) => sum+p.price,0) : null};
+  });
   const pizzas = draft.rounds.map((round,i) => {
     if (!round.closed) throw Error('Chiudi tutti i turni prima della proclamazione.');
     validateRound(draft,round);
@@ -108,8 +111,10 @@ export function partialResults(draft) {
   const calculated=results(partial);
   return {...calculated,pizzas:calculated.pizzas.map(({code,scores})=>({code,scores})),spending:[],partial:true,closed:closed.length,total:draft.rounds.length};
 }
-export function ranked(entries) {
-  const sorted = [...entries].sort((a,b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name,'it'));
+// Missing scores (null) always come last and get no rank.
+export function ranked(entries, lowestWins = false) {
+  const sign = lowestWins ? 1 : -1, value = row => row.score ?? sign * Infinity;
+  const sorted = [...entries].sort((a,b) => sign * (value(a) - value(b)) || a.name.localeCompare(b.name,'it'));
   let previous, rank;
   return sorted.map((row,i) => {
     if (row.score !== previous) rank = i + 1;

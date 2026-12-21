@@ -16,7 +16,7 @@
 \usepackage{hyperref}
 \input{glyphtounicode}\pdfgentounicode=1
 
-\newcommand{\version}{2.0}
+\newcommand{\version}{2.1}
 \newcommand{\versiondate}{21 December 2026}
 \newcommand{\host}{Berna}
 \newcommand{\site}{\href{https://bernabematteo.github.io/pizza-championship/}{bernabematteo.github.io/pizza-championship}}
@@ -122,12 +122,12 @@
   \node[op](total)at(121,0){Add up all ballots};
   \node[op](point)at(121,-14.6){Closest earns 1 point\\(ties: 1 point each)};
   \node[input](paid)at(15,-27.6){\head{Prices paid}};
-  \node[op,minimum height=9.4mm](spent)at(121,-27.6){Add up per buyer,\\fine excluded};
+  \node[op,minimum height=9.4mm](spent)at(121,-27.6){Add up per buyer};
   \node[input](all)at(15,-39.6){\head{All players}};
   \node[op,minimum height=9.4mm](draw)at(121,-39.6){Random draw,\\equal odds};
   \node[award](r1)at(142,0){\head{Pizza ranking}\\highest total wins};
   \node[award](r2)at(142,-14.6){\head{Price ranking}\\most points wins};
-  \node[award](r3)at(142,-27.6){\head{Spending ranking}\\highest total wins};
+  \node[award](r3)at(142,-27.6){\head{Spending ranking}\\lowest total wins};
   \node[award](r4)at(142,-39.6){\head{Spada Prize}\\one winner};
   \draw[arrow](ballot)--(valid);
   \foreach \b in {sum,gap}\draw[arrow](valid.east|-\b)--(\b);
@@ -181,7 +181,7 @@ A blind tasting of frozen pizzas. Players buy the pizzas, score them and guess t
 \item Buy at least one frozen pizza before the event and add it to the list on the site: your name, brand, product and size, price, store.
 \item No duplicates: check the list before you buy.
 \item Enter the price you paid for that one pizza, after discounts. For a multipack, divide the total.
-\item No pizza: \eur{5} fine, paid to the Host. You still play, and the fine does not count as spending.
+\item No pizza: \eur{5} fine, paid to the Host. You still play, but are not in the spending ranking.
 \end{itemize}
 
 \section{Tasting}
@@ -189,7 +189,6 @@ A blind tasting of frozen pizzas. Players buy the pizzas, score them and guess t
 \item Each pizza is served by code (A, B, C), in random order. Only the Host knows which is which.
 \item Do not mention brands, prices or your scores until the results are published.
 \item The Host follows the cooking instructions on the box and serves every pizza the same way.
-\item \textbf{Allergies:} tell the Host before the first round. Ingredients are available on request at any time.
 \end{itemize}
 
 \section{Ballot}
@@ -232,7 +231,7 @@ Pizza A scores 17 + 10 = \textbf{27}. Ada and Berto tie on price: 1 point each. 
 \section{Results}
 \begin{itemize}
 \item The final rankings reveal the brand, price and buyer of every pizza.
-\item The Spada Prize is drawn once, independently of the rankings. The draw is final.
+\item \textbf{Spada Prize:} won by one player picked at random from all players.
 \item For information only, the site also shows the rankings without Bonuses, without Vetoes and without both.
 \item Errors are corrected until the Host confirms the results. No retroactive rules, tie-breaks or powers.
 \item The Host decides anything not covered here.

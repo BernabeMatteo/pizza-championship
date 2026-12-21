@@ -32,7 +32,7 @@ function renderRankings() {
   $('champ-title').hidden=!spending;
   $('champ-title').textContent=spending?naming.spendingAward:'';
   $('scenario-label').hidden=spending;
-  const rows=ranked(r[champ].map(row=>({...row,score:spending?row.total:row.scores[s]})));
+  const rows=ranked(r[champ].map(row=>({...row,score:spending?row.total:row.scores[s]})),spending);
   const heads=[wording.pos,pizzas?wording.pizza:wording.player,spending?wording.spending:wording.points];
   if (pizzas&&!partial) heads.push(wording.store,wording.price,wording.buyer);
   const tr=document.createElement('tr'); for (const h of heads) tr.append(element('th',h)); $('rank-head').replaceChildren(tr);
