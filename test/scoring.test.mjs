@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {results,validatePowers,validateConfig,roundLabel,registeredName,ranked,cents,code} from '../site/scoring.mjs';
+import {results,partialResults,validatePowers,validateConfig,roundLabel,registeredName,ranked,cents,code} from '../site/scoring.mjs';
 function event(){
   return {guests:['Spada','Ada','Lia'],purchases:[{id:'p',buyer:'Ada',product:'Margherita',brand:'Forno',store:'Market',price:300}],
     rounds:[{id:'p',closed:true}],ballots:[
@@ -19,6 +19,13 @@ test('zero valido, astensione e nessuna scheda valida',()=>{
   assert.deepEqual(results(d).pizzas[0].scores,[null,null,null,null]);
   Object.assign(d.ballots[0],{abstain:false,quality:0,quantity:0,estimate:0});
   assert.deepEqual(results(d).pizzas[0].scores,[0,0,0,0]);
+});
+test('la classifica parziale usa solo turni chiusi e non rivela i prodotti',()=>{
+  const d=event(), partial=partialResults(d);
+  assert.equal(partial.partial,true);assert.equal(partial.closed,1);assert.equal(partial.total,1);
+  assert.deepEqual(partial.pizzas,[{code:'A',scores:[7,26,7,20]}]);
+  assert.equal(partial.spending.length,0);assert.equal(partial.estimators.length,3);
+  d.rounds[0].closed=false;assert.equal(partialResults(d).closed,0);
 });
 test('veto doppio, rifiuto e schede mancanti',()=>{
   const d=event();d.powers.push({...d.powers[1],accepted:false});validatePowers(d);

@@ -100,6 +100,14 @@ export function results(draft) {
   });
   return {pizzas,estimators:estimators.map(({name,scores})=>({name,scores})),spending};
 }
+export function partialResults(draft) {
+  const closed=draft.rounds.filter(round=>round.closed), ids=new Set(closed.map(round=>round.id));
+  if(!closed.length) return {pizzas:[],estimators:roster(draft).map(name=>({name:displayName(draft,name),scores:[0,0,0,0]})),spending:[],partial:true,closed:0,total:draft.rounds.length};
+  const partial={...draft,guests:roster(draft),purchases:draft.purchases.filter(p=>ids.has(p.id)),rounds:closed,
+    ballots:draft.ballots.filter(b=>ids.has(b.round)),powers:draft.powers.filter(p=>ids.has(p.round))};
+  const calculated=results(partial);
+  return {...calculated,pizzas:calculated.pizzas.map(({code,scores})=>({code,scores})),spending:[],partial:true,closed:closed.length,total:draft.rounds.length};
+}
 export function ranked(entries) {
   const sorted = [...entries].sort((a,b) => (b.score ?? -1) - (a.score ?? -1) || a.name.localeCompare(b.name,'it'));
   let previous, rank;

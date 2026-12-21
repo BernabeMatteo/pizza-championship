@@ -21,8 +21,14 @@ begin
   if expected is distinct from e.revision then
     raise exception 'Il registro è cambiato. Controlla i dati aggiornati e conferma di nuovo.' using errcode='40001';
   end if;
-  update pizza_private.event set phase=default, draft=default, published=null, spada=null,
-    revision=revision+1 where singleton;
+  update pizza_private.event set phase=default,
+    draft=jsonb_build_object(
+      'purchases','[]'::jsonb,'guests','[]'::jsonb,'rounds','[]'::jsonb,
+      'ballots','[]'::jsonb,'powers','[]'::jsonb,
+      'config',case when jsonb_typeof(e.draft->'config')='object'
+        then (e.draft->'config')-'aliases' else '{}'::jsonb end
+    ),
+    published=null, spada=null, revision=revision+1 where singleton;
 end $$;
 
 revoke all on function public.pizza_site(),public.pizza_admin_reset(bigint,text) from public, anon, authenticated;

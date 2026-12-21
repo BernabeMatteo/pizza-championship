@@ -35,8 +35,11 @@ form button{margin-top:16px}.actions,.controls,.toolbar{flex-wrap:wrap;margin:15
 object{width:100%;height:min(820px,76vh);border:1px solid var(--line)}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fffcf6;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:.8rem;color:var(--muted)}
-.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
-.medal{background:#eee5cb;border-top:3px solid var(--gold);padding:14px;overflow-wrap:anywhere}.medal b,.medal small{display:block}
+.podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px;align-items:end}
+.medal{position:relative;background:#eee5cb;border-top:3px solid var(--gold);padding:14px;overflow-wrap:anywhere;animation:podium-rise .45s cubic-bezier(.2,.8,.2,1) var(--delay,0ms) both}.medal b,.medal small{display:block}
+.medal[data-rank="1"]{min-height:145px;background:#ead9a6;order:2}.medal[data-rank="2"]{min-height:118px;order:1}.medal[data-rank="3"]{min-height:98px;background:#ead8cb;order:3}
+@keyframes podium-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.medal{animation:none}}
 .award{margin-top:20px;display:grid;gap:3px}.award strong{font-size:1.5rem}
 details{margin-bottom:10px}summary{cursor:pointer;font-weight:680}details[open]>summary{margin-bottom:16px}
 .admin-entry{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.admin-entry span{flex:1;min-width:145px}.admin-entry button{min-height:34px;padding:4px 10px}

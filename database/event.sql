@@ -35,7 +35,7 @@ create function public.pizza_public() returns jsonb language sql stable security
       select coalesce(jsonb_agg(jsonb_build_object('brand',p->>'brand','product',p->>'product') order by lower(p->>'brand'),lower(p->>'product')),'[]')
       from jsonb_array_elements(draft->'purchases') p
     ) else '[]'::jsonb end,
-    'results',case when phase = 'finale' then published end,
+    'results',case when phase in ('assaggi','finale') then published end,
     'spada', case when phase = 'finale' and spada is not null then spada || jsonb_build_object('winner',
       coalesce((select a->>'name' from jsonb_array_elements(draft#>'{config,aliases}') a
        where a->>'id'=lower(normalize(spada->>'winner')) limit 1),spada->>'winner')) end)
@@ -102,7 +102,7 @@ begin
   foreach field in array array['purchases','guests','rounds','ballots','powers'] loop
     if jsonb_typeof(changes->field) is distinct from 'array' then raise exception 'Registro incompleto.'; end if;
   end loop;
-  if next_phase='finale' and (jsonb_typeof(standings->'pizzas') is distinct from 'array' or
+  if next_phase in ('assaggi','finale') and (jsonb_typeof(standings->'pizzas') is distinct from 'array' or
      jsonb_typeof(standings->'estimators') is distinct from 'array' or jsonb_typeof(standings->'spending') is distinct from 'array') then
     raise exception 'Classifiche mancanti.';
   end if;
@@ -112,7 +112,7 @@ begin
     raise exception 'I partecipanti sono definitivi dopo il sorteggio.';
   end if;
   update pizza_private.event set phase=next_phase, revision=revision+1, draft=changes,
-    published=case when next_phase='finale' then standings end where singleton;
+    published=case when next_phase in ('assaggi','finale') then standings end where singleton;
 end $$;
 
 create function public.pizza_draw(expected bigint) returns jsonb language plpgsql security definer set search_path = '' as $$

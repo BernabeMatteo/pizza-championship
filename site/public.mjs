@@ -17,10 +17,15 @@ function element(tag,text) {
   const el=document.createElement(tag); el.textContent=text; return el;
 }
 function renderRankings() {
-  const r=data?.results, champ=$('champ').value, s=Number($('scenario').value || 0);
+  const r=data?.results, partial=data?.phase==='assaggi';
+  let champ=$('champ').value;
+  const spendingOption=$('champ').querySelector('option[value="spending"]');
+  spendingOption.hidden=partial;
+  if(partial&&champ==='spending') {champ='pizzas';$('champ').value=champ;}
+  const s=Number($('scenario').value || 0);
   $('ranking-body').hidden=!r;
   const host=data?.names?.vizier||defaultNames.vizier;
-  $('ranking-status').textContent=r ? 'Risultati proclamati da '+host+'.' :
+  $('ranking-status').textContent=r ? partial?(r.closed?'Classifica parziale dopo '+r.closed+' di '+r.total+' pizze, aggiornata da '+host+'.':'La classifica parziale apparirà alla chiusura del primo turno.'):'Risultati proclamati da '+host+'.' :
     data ? 'Le classifiche saranno visibili qui dopo la proclamazione di '+host+'.' : 'In attesa dei risultati ufficiali.';
   if (!r) return;
   const pizzas=champ==='pizzas', spending=champ==='spending';
@@ -29,20 +34,21 @@ function renderRankings() {
   $('scenario-label').hidden=spending;
   const rows=ranked(r[champ].map(row=>({...row,score:spending?row.total:row.scores[s]})));
   const heads=[wording.pos,pizzas?wording.pizza:wording.player,spending?wording.spending:wording.points];
-  if (pizzas) heads.push(wording.store,wording.price,wording.buyer);
+  if (pizzas&&!partial) heads.push(wording.store,wording.price,wording.buyer);
   const tr=document.createElement('tr'); for (const h of heads) tr.append(element('th',h)); $('rank-head').replaceChildren(tr);
   $('rank-rows').replaceChildren(); $('podium').replaceChildren();
   for (const row of rows) {
     const score=row.score===null?'—':spending?euros(row.score):String(row.score);
-    const title=pizzas?row.code+' · '+row.brand+' '+row.name:row.name;
+    const title=pizzas?(partial?row.code:row.code+' · '+row.brand+' '+row.name):row.name;
     const cells=[row.rank??wording.unranked,title,score];
-    if (pizzas) cells.push(row.store,euros(row.price),row.buyer);
+    if (pizzas&&!partial) cells.push(row.store,euros(row.price),row.buyer);
     const line=document.createElement('tr'); for (const cell of cells) line.append(element('td',cell)); $('rank-rows').append(line);
     if (row.rank!==null && row.rank<=3) {
-      const card=document.createElement('div'); card.className='medal';
+      const card=document.createElement('div'); card.className='medal';card.dataset.rank=row.rank;card.style.setProperty('--delay',Math.min(row.rank,3)*70+'ms');
       card.append(element('small',row.rank+'° '+wording.place),element('b',title),element('span',score+(spending?'':' '+wording.points.toLocaleLowerCase('it')))); $('podium').append(card);
     }
   }
+  $('spada-award').hidden=partial;
   $('winner').textContent=data.spada?.winner ?? 'In attesa del sorteggio';
 }
 function renderPublic() {

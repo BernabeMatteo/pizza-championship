@@ -1,7 +1,7 @@
 import {login,logout,rpc,openSession,restoreSession,setPassword,requestMagicLink,requestPasswordReset} from './api.mjs';
 import {labelGroups,labelDefaults,siteLabels} from './labels.mjs';
 import {cents,clean,key,euros,roster,shuffled,validatePowers,validateRound,results,
-  names,displayName,registeredName,roundLabel,validateConfig} from './scoring.mjs';
+  names,displayName,registeredName,roundLabel,validateConfig,partialResults} from './scoring.mjs';
 
 const $ = id => document.getElementById(id);
 function node(tag,text) {
@@ -44,7 +44,7 @@ export function setupAdmin(refreshPublic) {
     const draft=structuredClone(state.draft);
     change(draft);
     if(phase!=='acquisti') validateConfig(draft);
-    const standings=phase==='finale'?results(draft):null;
+    const standings=phase==='finale'?results(draft):phase==='assaggi'?partialResults(draft):null;
     await rpc('pizza_admin_save',{expected:state.revision,next_phase:phase,changes:draft,standings},true);
     editing=null; await load(); await refreshPublic();
   }
@@ -234,7 +234,7 @@ export function setupAdmin(refreshPublic) {
     const passwordConfirmation=field(passwordForm,'Ripeti la nuova password','passwordConfirmation');
     passwordConfirmation.type='password';passwordConfirmation.minLength=12;passwordConfirmation.autocomplete='new-password';
     const reset=detail(parent,'Reset della gara');
-    reset.append(node('p','Tornerai agli acquisti aperti. Il reset cancella acquisti, giocatori, voti, poteri, classifiche, sorteggio e nomi personalizzati. Il tuo accesso e il regolamento restano disponibili.'));
+    reset.append(node('p','Tornerai agli acquisti aperti. Il reset cancella acquisti, giocatori, voti, poteri, classifiche e sorteggio. Nomi, etichette e riferimenti pizza configurati restano invariati.'));
     const resetForm=form(reset,'','Azzera e ricomincia',v=>action(async()=>{
       if(v.confirmation!=='RESET') throw Error('Scrivi RESET in maiuscolo per ricominciare.');
       await rpc('pizza_admin_reset',{expected:state.revision,confirmation:v.confirmation},true);
