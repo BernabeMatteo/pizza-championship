@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283f"><meta name="referrer" content="no-referrer">
+  <title>Frozen Pizza Championship · Cancelleria del Forno</title>
+  <link rel="icon" href="./sigillo.png"><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <header class="mast"><div class="wrap mast-in"><span class="flag" aria-hidden="true"></span><strong>Gran Cancelleria del Forno</strong><a href="#visir">Area del Visir</a></div></header>
+  <div class="banner"><div class="wrap banner-in"><div><p class="eyebrow">The Not-So-Italian</p><h1>Frozen Pizza<br><em>Championship</em></h1></div><img class="seal" src="./sigillo.png" alt="Sigillo ufficiale della pizza surgelata"></div></div>
+  <nav aria-label="Sezioni del campionato"><div class="wrap nav-in"><a href="#acquisti">Acquisti</a><a href="#classifiche">Classifiche</a><a href="#regolamento">Regolamento</a></div></nav>
+  <main class="wrap" id="main">
+    <p id="connection" class="notice error" role="status" hidden></p>
+    <section id="acquisti" hidden>
+      <p class="eyebrow">Approvvigionamenti</p><h2>Registro acquisti</h2>
+      <div class="columns">
+        <article class="card"><h3>Registra la tua pizza</h3><p id="purchase-note">Controlla prima i prodotti già registrati.</p>
+          <form id="purchase"><fieldset disabled><div class="fields">
+            <label>Il tuo nome<input required name="buyer" maxlength="80" autocomplete="given-name"></label>
+            <label>Marca<input required name="brand" maxlength="100"></label>
+            <label class="wide">Nome e formato<input required name="product" maxlength="160" placeholder="Margherita, 350 g"></label>
+            <label>Prezzo pagato (€)<input required name="price" inputmode="decimal" placeholder="3,49" maxlength="9"></label>
+            <label>Negozio<input required name="store" maxlength="140"></label>
+          </div><button>Registra acquisto</button></fieldset></form>
+          <p id="purchase-status" role="status"></p>
+        </article>
+        <article class="card"><h3>Pizze già registrate</h3><p id="product-count"></p><ul id="products" class="ledger"></ul></article>
+      </div>
+    </section>
+    <section id="classifiche" hidden>
+      <p class="eyebrow">Albo dei risultati</p><h2>Classifiche</h2>
+      <p id="ranking-status" class="notice"></p><p id="rule-names" hidden></p>
+      <div id="ranking-body" hidden>
+        <div class="controls"><label>Campionato<select id="champ"><option value="pizzas">Pizze</option><option value="estimators">Stime del prezzo</option><option value="spending">Spesa</option></select></label>
+        <label id="scenario-label">Scenario<select id="scenario"></select></label></div>
+        <div id="podium" class="podium"></div>
+        <div class="scroll"><table><thead id="rank-head"></thead><tbody id="rank-rows"></tbody></table></div>
+        <div class="award"><span class="eyebrow">Premio Spada</span><strong id="winner"></strong></div>
+      </div>
+    </section>
+    <section id="regolamento" hidden>
+      <p class="eyebrow">Regolamento ufficiale</p><h2>Costituzione della crosta</h2>
+      <p>Il trattato del campionato, dai poteri del Gran Visir all’estrazione del Premio Spada.</p>
+      <div class="actions"><a class="button" href="./Official_Rulebook.pdf" target="_blank" rel="noopener">Apri il PDF</a>
+      <a href="./Official_Rulebook.pdf" download>Scarica il PDF</a><a href="./Official_Rulebook.tex" download>Scarica il sorgente .tex</a>
+      <a id="edit-rules" href="https://github.com/BernabeMatteo/pizza-championship/edit/main/regolamento/Official_Rulebook.tex" target="_blank" rel="noopener">Modifica su GitHub</a></div>
+      <object id="reader" type="application/pdf" aria-label="Regolamento ufficiale del campionato"><p>Usa «Apri il PDF» per leggere il regolamento.</p></object>
+    </section>
+    <section id="visir" hidden>
+      <p class="eyebrow">Cancelleria riservata</p><h2>Area del Gran Visir</h2>
+      <form id="login" class="card compact"><h3>Accesso organizzatore</h3><label>Email<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label><button>Accedi</button></form>
+      <p id="admin-status" role="status" tabindex="-1"></p>
+      <div id="admin-panel" hidden></div>
+    </section>
+  </main>
+  <footer class="wrap"><span id="host-name">Matteo Bernabè · Gran Visir del Forno</span><br>In Pizza We Trust. In Probability We Surrender.</footer>
+  <script type="module" src="./public.mjs"></script>
+</body></html>

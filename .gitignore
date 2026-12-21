@@ -1,0 +1,6 @@
+site/config.json
+site/Official_Rulebook.tex
+site/Official_Rulebook.pdf
+.env
+.env.*
+node_modules/

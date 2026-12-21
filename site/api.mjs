@@ -1,0 +1,45 @@
+let config, session;
+async function settings() {
+  if (config) return config;
+  const res = await fetch('./config.json', {cache:'no-store'});
+  const data = res.ok ? await res.json() : {};
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(data.url) || !/^sb_publishable_[\w-]+$/.test(data.key))
+    throw Error('Il database condiviso deve ancora essere collegato.');
+  config = data;
+  return config;
+}
+async function call(path, body, token) {
+  const {url,key} = await settings();
+  const headers = {apikey:key,'Content-Type':'application/json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch(url+path,{method:'POST',headers,body:JSON.stringify(body),cache:'no-store'});
+  const raw = await res.text();
+  let data;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+  if (!res.ok) {
+    const error = Error(data?.msg || data?.message || data?.error_description || 'Servizio non disponibile. Riprova.');
+    error.code = data?.code;
+    throw error;
+  }
+  return data;
+}
+export async function login(email,password) {
+  session = await call('/auth/v1/token?grant_type=password',{email,password});
+  session.until = Date.now() + session.expires_in*1000;
+  try { return await rpc('pizza_admin_read',{},true); } catch (e) { await logout(); throw e; }
+}
+export async function logout() {
+  const token = session?.access_token;
+  session = null;
+  if (token) await call('/auth/v1/logout?scope=local',{},token).catch(() => {});
+}
+export async function rpc(name,body={},admin=false) {
+  if (admin) {
+    if (!session) throw Error('Accedi come organizzatore.');
+    if (Date.now() > session.until - 60000) {
+      session = await call('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token});
+      session.until = Date.now()+session.expires_in*1000;
+    }
+  }
+  return call('/rest/v1/rpc/'+name,body,admin ? session.access_token : null);
+}

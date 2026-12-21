@@ -1,0 +1,55 @@
+name: Pubblica il campionato
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pizza-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica punteggi e configurazione
+        run: node --test test/scoring.test.mjs
+      - name: Installa LaTeX
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends latexmk texlive-latex-extra texlive-lang-italian texlive-fonts-recommended lmodern
+      - name: Compila il regolamento dal sorgente modificabile
+        run: |
+          mkdir -p "$RUNNER_TEMP/rules"
+          latexmk -pdf -halt-on-error -interaction=nonstopmode -outdir="$RUNNER_TEMP/rules" regolamento/Official_Rulebook.tex
+          cp "$RUNNER_TEMP/rules/Official_Rulebook.pdf" regolamento/Official_Rulebook.tex site/
+      - name: Collega il registro acquisti
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import {writeFileSync} from 'node:fs';
+          const url = process.env.SUPABASE_URL ?? '', key = process.env.SUPABASE_PUBLISHABLE_KEY ?? '';
+          if ((url || key) && (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !/^sb_publishable_[\w-]+$/.test(key))) {
+            throw Error('Configurazione pubblica del database non valida');
+          }
+          writeFileSync('site/config.json', JSON.stringify({url,key}));
+          JS
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
